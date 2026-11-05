@@ -3,7 +3,7 @@
 usage: python3 tools/audit_compliance.py REPO [RUN_ENGINE_DIR] [--engine-image IMAGE]
   REPO            repository root
   RUN_ENGINE_DIR  optional: engine copy of a finished run (<workdir>/<run>/engine) whose stage records are checked
-  --engine-image  optional: engine image whose ground-truth placeholders are checked (default: sangfor-ocr-engine:2.0)
+  --engine-image  optional: engine image whose ground-truth placeholders are checked (default: ghcr.io/sg56442/sangfor-ocr-engine:2.0)
 
 Writes REPO/results/compliance_audit.json and prints a summary.
 """
@@ -29,7 +29,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("repo")
     parser.add_argument("run_engine", nargs="?")
-    parser.add_argument("--engine-image", default="sangfor-ocr-engine:2.0")
+    parser.add_argument("--engine-image", default="ghcr.io/sg56442/sangfor-ocr-engine:2.0")
     args = parser.parse_args()
     repo = Path(args.repo).resolve()
     engine = repo / "engine"

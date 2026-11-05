@@ -9,7 +9,9 @@
 #   PRED_DIR          one <image stem>.md per page (e.g. the B/ directory written by infer.py)
 #   OUT_DIR           new directory for the official result files
 #   OMNIDOCBENCH_SRC  checkout of github.com/opendatalab/OmniDocBench at f133a71 (default: ./OmniDocBench)
-# env: EVAL_IMAGE (default ghcr.io/zeng-weijun/omnidocbench-eval:repro-ubuntu2204), EVAL_CPUS (default 16)
+# env: EVAL_IMAGE (default ghcr.io/zeng-weijun/omnidocbench-eval:repro-ubuntu2204), EVAL_CPUS (default 16),
+#      OMNIDOCBENCH_* variables are passed to the evaluation container. Scoring starts only after the
+#      LaTeX-to-text self-check (eval/check_latex_to_text.py) passes.
 set -euo pipefail
 GT=$(realpath "$1"); PRED=$(realpath "$2"); OUT=$3
 SRC=$(realpath "${4:-$(dirname "$0")/../OmniDocBench}")
@@ -42,7 +44,20 @@ if [ -n "${QUICK_MATCH_TRUNCATED_TIMEOUT_SEC:-}${MATCH_TIMEOUT_SEC:-}" ]; then
   echo "NON-DEFAULT time limits:"; grep -E "quick_match_truncated_timeout_sec|match_timeout_sec" "$OUT/workspace/configs/p2t10_end2end.yaml"
 fi
 
-docker run --rm --network none --cpus "${EVAL_CPUS:-16}" --entrypoint bash \
+# OMNIDOCBENCH_* variables set on the host (e.g. OMNIDOCBENCH_LATEX_TO_TEXT_TIMEOUT_SEC) are passed through.
+ENV_ARGS=()
+for v in $(compgen -e | grep '^OMNIDOCBENCH_' || true); do ENV_ARGS+=(-e "$v"); done
+
+# Self-check before scoring: the text metric converts inline LaTeX to plain text in child processes;
+# if that conversion is disabled or fails, inline formulas are scored as raw LaTeX (see check_latex_to_text.py).
+docker run --rm --network none --cpus "${EVAL_CPUS:-16}" "${ENV_ARGS[@]}" --entrypoint bash \
+  -v "$OUT/workspace:/workspace" \
+  -v "$(dirname "$(realpath "$0")")/check_latex_to_text.py:/opt/check_latex_to_text.py:ro" \
+  "$IMAGE" -lc 'cd /workspace && python /opt/check_latex_to_text.py' 2>&1 | grep -v -i warning | tee "$OUT/latex_to_text_check.log"
+grep -q "^RESULT: LaTeX-to-text conversion works" "$OUT/latex_to_text_check.log" \
+  || { echo "LaTeX-to-text self-check failed; see $OUT/latex_to_text_check.log. Scoring not started." >&2; exit 3; }
+
+docker run --rm --network none --cpus "${EVAL_CPUS:-16}" "${ENV_ARGS[@]}" --entrypoint bash \
   -v "$OUT/workspace:/workspace" \
   -v "$GT:/workspace/gt/OmniDocBench.json:ro" \
   -v "$PRED:/workspace/data_md/predictions:ro" \

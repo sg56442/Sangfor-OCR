@@ -18,7 +18,9 @@
       "extra_tokens": {
         "prompt_tokens": 363182,
         "completion_tokens": 114912
-      }
+      },
+      "image_id": "sha256:caed03fbc2c844019429716354acaf8090730241da07532c091801bf4762888d",
+      "published_as": "ghcr.io/sg56442/sangfor-ocr-engine:2.0"
     }
   },
   "smoke_test": {
@@ -28,6 +30,13 @@
     "extra_tokens": {
       "prompt_tokens": 7004,
       "completion_tokens": 16170
+    },
+    "two_gpu_sharded_run": {
+      "gpus": 2,
+      "native_shards": 2,
+      "pages": 40,
+      "extra_requests": 17,
+      "wall_minutes": 12.6
     }
   },
   "independent_gpu_run": {
@@ -54,5 +63,24 @@
       "table_TEDS_structure_only": 97.8028,
       "reading_order_Edit_dist": 0.11748
     }
+  },
+  "sharded_run_with_external_services": {
+    "description": "Full v2 inference with two model services started by scripts/serve_vllm.sh and infer.py --server-url URL1,URL2 (native parsing split into two page shards and merged); official f133a71 entry",
+    "pages": 1651,
+    "extra_requests": 1071,
+    "wall_minutes": 51.4,
+    "official_default_time_limits": {
+      "overall": 97.1309,
+      "text_block_Edit_dist": 0.03059,
+      "display_formula_CDM": 98.5969,
+      "table_TEDS": 95.8544
+    },
+    "official_time_limits_2400s": {
+      "overall": 97.1725,
+      "text_block_Edit_dist": 0.02934,
+      "display_formula_CDM": 98.5969,
+      "table_TEDS": 95.8544
+    },
+    "evaluation_self_check": "RESULT: LaTeX-to-text conversion works in this environment."
   }
 }

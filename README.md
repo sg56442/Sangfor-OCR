@@ -77,10 +77,12 @@ sha256sum ./Sangfor-OCR-model/weights/model.safetensors   # 应为 01dcb5addfa1d
 
 # 1. 镜像：推理服务（官方 vLLM 镜像）+ 处理镜像（CPU，无需特权）
 docker pull vllm/vllm-openai:v0.8.5
-docker build -f docker/Dockerfile.engine -t sangfor-ocr-engine:2.0 docker/
+docker pull ghcr.io/sg56442/sangfor-ocr-engine:2.0
+#   也可自行构建：docker build -f docker/Dockerfile.engine -t ghcr.io/sg56442/sangfor-ocr-engine:2.0 docker/
 
 # 2. 推理：任意页面图像目录（.png/.jpg/.jpeg）；OmniDocBench 1651 页单卡 H100 约 80–100 分钟
 python3 infer.py --images /path/OmniDocBench/images --model ./Sangfor-OCR-model/weights --out ./predictions --gpu 0
+#   多卡：--gpu 0,1,2,3（原生解析按页面分片并行）；使用已有服务：--server-url URL[,URL...]，见 docs/SERVING.md
 #   可选 --verify-omnidocbench：校验输入目录恰为 OmniDocBench v1.6 的 1651 张原始图像
 
 # 3. 官方评测
@@ -88,7 +90,7 @@ git clone https://github.com/opendatalab/OmniDocBench && git -C OmniDocBench che
 docker pull ghcr.io/zeng-weijun/omnidocbench-eval:repro-ubuntu2204
 QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
   bash eval/run_official_eval.sh /path/OmniDocBench/OmniDocBench.json ./predictions/markdown ./eval_out ./OmniDocBench
-#   去掉两个环境变量即为官方默认时限
+#   去掉两个环境变量即为官方默认时限；评分前会先自检 LaTeX → 文本转换（eval/check_latex_to_text.py），未通过则不评分
 ```
 
 `predictions/markdown/` 中每张输入图像对应一份 Markdown 预测。
@@ -98,6 +100,22 @@ QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
 - 处理容器以普通权限运行，不需要 `CAP_SYS_ADMIN`，也不挂载 Docker socket；它只通过 HTTP 访问模型服务。
 - 构建处理镜像时，`PIP_INDEX_URL`、`APT_MIRROR` 可通过 `--build-arg` 指定镜像源。
 - 无法使用 NVIDIA Container Toolkit 的主机，可加 `--gpu-access device`，把 GPU 设备直接透传给服务容器。
+- 多卡运行、使用已有 vLLM 服务以及服务的必需设置，见 [`docs/SERVING.md`](docs/SERVING.md)。
+
+## 复测核对
+
+OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
+
+| 检查点 | 参考值 |
+|---|---|
+| 评分前自检 | `RESULT: LaTeX-to-text conversion works`（未通过时评测脚本会停止并给出原因） |
+| 补读请求数（`run_summary.json` 的 `extra_requests`） | 约 1050–1110 |
+| Overall，官方默认时限 | 约 97.15（提交预测 97.1552） |
+| Overall，匹配时限 2400 秒 | 约 97.20（提交预测 97.1967） |
+| 文本编辑距离逐页参照 | `results/official_eval/predictions_quick_match_text_block_per_page_edit.json`（提交预测，默认时限） |
+
+推理在不同 GPU 上存在少量数值波动，独立完整推理之间的 Overall 差异通常在 ±0.01 量级。
+若文本编辑距离明显偏高（例如 0.043 左右），请先确认评测环境中 LaTeX → 文本转换已生效（见 `eval/check_latex_to_text.py`）。
 
 ## 可复现性
 
@@ -132,8 +150,9 @@ QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
   - 支持任意页面图像目录输入（原版本只接受 OmniDocBench v1.6 的 1651 页整批输入）；
   - 处理容器无需特权、不挂载 Docker socket；处理镜像的 Python 依赖全部锁定版本；
   - `inline_display` 规则收紧触发条件：标签须以大写字母开头，公式之间与末尾的文字不得含句子边界；
+  - 支持多卡（原生解析分片并行）与连接已有 vLLM 服务（`--gpu 0,1,…`、`--server-url`）；评测脚本在评分前自检 LaTeX → 文本转换；
   - 以上改动不改变 OmniDocBench 1651 页的输出：在相同原生输出与模型响应下，v2 的预测与 `results/` 中的提交预测逐字节一致。
-  - v2 独立完整推理一次，官方评测 Overall 为 97.156（默认时限）/ 97.198（匹配时限 2400 秒），见 `results/v2_verification.json`。
+  - v2 独立完整推理一次，官方评测 Overall 为 97.156（默认时限）/ 97.198（匹配时限 2400 秒）；两个外部服务、原生解析分片运行一次为 97.131 / 97.172，见 `results/v2_verification.json`。
 - **v1**：提交 OmniDocBench 的版本，预测与评测输出见 `results/`。
 
 ## 许可证
@@ -150,11 +169,16 @@ Sangfor-OCR 由 MinerU2.5-Pro-2605-1.2B（OpenDataLab，Apache-2.0）训练得�
 infer.py                   推理入口
 engine/                    推理流水线
 docs/PIPELINE.md           流程各步骤说明
+docs/SERVING.md            模型服务、多卡与已有服务的用法
+scripts/serve_vllm.sh      启动模型服务（--server-url 用）
 docker/                    处理镜像定义与依赖锁定
-eval/run_official_eval.sh  官方评测脚本
+eval/run_official_eval.sh  官方评测脚本（含评分前自检 eval/check_latex_to_text.py）
 configs/                   镜像版本、OmniDocBench v1.6 图像哈希
 results/                   提交预测、官方评测输出、推理与验证记录
 tools/refreeze.py          运行时更新哈希记录（infer.py 自动调用）
+tools/merge_native.py      合并各分片的原生解析结果（多卡时自动调用）
+tools/forward.py           处理容器内的服务端口转发（--server-url 时自动使用）
+tools/serve_vllm_entry.sh  模型服务容器入口（scripts/serve_vllm.sh 使用）
 tools/audit_compliance.py  合规检查（推理不需要）
 LICENSE, NOTICE            许可证与署名
 ```
