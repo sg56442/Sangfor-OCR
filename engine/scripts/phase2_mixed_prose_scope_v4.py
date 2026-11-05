@@ -69,7 +69,7 @@ def main():
   subprocess.run(hidden(['unshare','--net',sys.executable,'-B',str(Path(__file__).resolve()),*sys.argv[1:],'--isolated']),check=True);return
  assert all(Path(p).stat().st_size==0 for p in HIDDEN)
  src,out=Path(a.inputs).resolve(),Path(a.out).resolve();assert src.is_relative_to(ROOT) and out.is_relative_to(ROOT) and not out.exists();out.mkdir(parents=True)
- pages=json.loads(Path(a.pages).read_text());assert len(pages)==1651
+ pages=json.loads(Path(a.pages).read_text());assert len(pages)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  if not a.census_only:
   for kind in ['raw','markdown']:(out/'predictions'/kind).mkdir(parents=True)
  records=[];files=[];owners=0
@@ -93,6 +93,6 @@ def main():
     if not changed:__import__('os').link(f,dst)
     else:dst.write_bytes(data)
   files.append(dict(page=p['id'],raw_sha256=hashlib.sha256(rb).hexdigest(),md_sha256=hashlib.sha256(md).hexdigest(),changed_owners=changed))
- report=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),scope='Representation-only exploratory candidate, not production accepted. GT hidden; zero HTTP. All triggers from current native syntax.',inputs=str(src),pages=1651,equation_owners=owners,proposal_owners=len(records),applied_owners=sum(x['applied'] for x in records),changed_pages=sum(bool(x['changed_owners']) for x in files),HTTP=0,census_only=a.census_only,code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),records=records,files=files)
+ report=dict(at=dt.datetime.now(dt.timezone.utc).isoformat(),scope='Representation-only exploratory candidate, not production accepted. GT hidden; zero HTTP. All triggers from current native syntax.',inputs=str(src),pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),equation_owners=owners,proposal_owners=len(records),applied_owners=sum(x['applied'] for x in records),changed_pages=sum(bool(x['changed_owners']) for x in files),HTTP=0,census_only=a.census_only,code_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),records=records,files=files)
  (out/'receipt.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n');print({k:v for k,v in report.items() if k not in ['records','files']})
 if __name__=='__main__':main()

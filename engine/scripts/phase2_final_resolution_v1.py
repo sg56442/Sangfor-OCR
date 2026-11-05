@@ -46,7 +46,7 @@ def verify_resolution(folder, predictions, native, pages, frozen, final=True, gp
             assert sha(row[kind]) == row[kind+'_sha256']
     manifest = load(pages)
     ids = {p['id'] for p in manifest}
-    assert len(manifest) == len(ids) == len(provenance['inputs']) == 1651
+    assert len(manifest) == len(ids) == len(provenance['inputs']) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     plans = load(folder/'processor_plan.json')
     admitted = [r for r in plans if r['admitted']]
     ledger = load(folder/'ledger.json') if (folder/'ledger.json').exists() else {}
@@ -123,7 +123,7 @@ def verify_resolution(folder, predictions, native, pages, frozen, final=True, gp
 def verify_retention(folder, baseline, candidate, pages):
     folder, baseline, candidate, pages = map(Path, [folder, baseline, candidate, pages])
     receipt = load(folder/'receipt.json')
-    assert receipt['pages'] == 1651 and receipt['model_calls'] == 0
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['model_calls'] == 0
     assert receipt['known_GT_hidden'] and receipt['network_isolated'] and not receipt['runtime_GT']
     assert Path(receipt['baseline']).resolve() == baseline.resolve()
     assert Path(receipt['candidate']).resolve() == candidate.resolve()
@@ -132,7 +132,7 @@ def verify_retention(folder, baseline, candidate, pages):
     verify_hashes(receipt['source_hashes'])
     records = receipt['records']
     ids = {p['id'] for p in load(pages)}
-    assert len(records) == len(ids) == 1651
+    assert len(records) == len(ids) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     assert {r['page_evidence_only'] for r in records} == ids
     for sub, suffix in [('raw', '.json'), ('markdown', '.md')]:
         assert {p.stem for p in (folder/'predictions'/sub).glob('*'+suffix)} == ids

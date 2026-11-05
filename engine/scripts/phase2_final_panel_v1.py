@@ -45,7 +45,7 @@ def verify_panel(folder, source, pages, plan=None, frozen=None):
     verify(folder/'dependencies.json')
     verify_hashes(load(folder/'freeze_transport_v2.json')['source_hashes'])
     census = load(folder/'census.json')
-    assert census['pages'] == len(census['bindings']) == 1651
+    assert census['pages'] == len(census['bindings']) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     expected_ids = {p['id'] for p in load(pages)}
     for rp, rh, image, ih, mp, mh in census['bindings']:
         assert Path(rp).parent.resolve() == (source/'raw').resolve()

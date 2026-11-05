@@ -43,7 +43,7 @@ def main():
     out.mkdir(parents=True)
     started = time.monotonic()
     manifest = load(pages)
-    assert len(manifest) == len({p['id'] for p in manifest}) == 1651
+    assert len(manifest) == len({p['id'] for p in manifest}) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for kind in ['raw', 'markdown']:
         (out/'predictions'/kind).mkdir(parents=True)
     bindings, records, changed = {}, [], []
@@ -99,7 +99,7 @@ def main():
         for im in images:
             im.close()
     report = dict(status='COMPLETE_FIXED_RULE_REPLAY', at=now(), inputs=str(source), manifest=str(pages),
-                  manifest_sha256=sha(pages), pages=1651, bindings=bindings, records=records,
+                  manifest_sha256=sha(pages), pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), bindings=bindings, records=records,
                   changed_pages=changed, new_HTTP=0, GT_hidden=True, network_isolated=True,
                   seconds=time.monotonic()-started, brace_edit_cap=8, brace_per_page_cap=4,
                   code_hashes={str(ROOT/p):sha(ROOT/p) for p in

@@ -15,13 +15,13 @@ def verify_quantity(folder, source):
     folder, source = Path(folder), Path(source)
     receipt = load(folder/'receipt.json')
     assert receipt['status'] == 'COMPLETE_CANDIDATE_NOT_SCORED'
-    assert receipt['pages'] == 1651 and receipt['new_HTTP'] == 0
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['new_HTTP'] == 0
     assert receipt['GT_hidden'] and receipt['network_isolated'] and not receipt['runtime_GT']
     assert Path(receipt['source']).resolve() == source.resolve()
     verify_hashes(receipt['source_hashes'])
     records = receipt['records']
     ids = {r['page_evidence_only'] for r in records}
-    assert len(records) == len(ids) == 1651
+    assert len(records) == len(ids) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for kind, ext in [('raw', '.json'), ('markdown', '.md')]:
         assert {p.stem for p in (folder/'predictions'/kind).glob('*'+ext)} == ids
         for row in records:

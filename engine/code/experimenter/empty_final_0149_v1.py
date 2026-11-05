@@ -15,7 +15,7 @@ from repeated_runtime_0048b import patch
 from lxml import html as LH
 RUNNER='code/research/empty_runtime_0074_v3.py'
 def image_directory(pages):
- rows=load(pages);assert len(rows)==len({x['id'] for x in rows})==1651
+ rows=load(pages);assert len(rows)==len({x['id'] for x in rows})==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  dirs={str(Path(x['image']).parent) for x in rows};assert len(dirs)==1;return Path(dirs.pop())
 def binding(source,pages,folder,gpu,ledger,ledger_id,dep):
  lease=load(ROOT/'control/gpu_leases.json')[gpu]
@@ -63,7 +63,7 @@ def verify(folder,source,pages,*,plan=None,frozen=None):
   permit=load(cfg['permit']);assert sha(cfg['permit'])==cfg['permit_sha256'] and permit['run_binding']==cfg['binding'] and permit['active_freeze_sha256']==plan['freeze_sha256']
   assert permit['source_hashes']==source_hashes(ROOT)
   assert all(frozen['source_hashes'].get(p)==h for p,h in load(folder/'dependencies.json')['files'].items())
- manifest={r['id']:r for r in load(pages)};assert len(manifest)==1651;locked={};rows=[]
+ manifest={r['id']:r for r in load(pages)};assert len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')));locked={};rows=[]
  for name in sorted(manifest):
   rp=source/'raw'/(name+'.json');mp=source/'markdown'/(name+'.md');src=Path(manifest[name]['image'])
   for f in [src,rp,mp]:locked[str(f)]=sha(f)
@@ -74,7 +74,7 @@ def verify(folder,source,pages,*,plan=None,frozen=None):
     j=len(rows);crop=c.pop('crop')
     with Image.open(folder/f'cell{j}.png') as saved:assert saved.size==crop.size and saved.convert('RGB').tobytes()==crop.convert('RGB').tobytes()
     rows.append(dict(ordinal=j,source=str(src),raw=str(rp),owner=i,block=b,source_sha256=locked[str(src)],raw_sha256=locked[str(rp)],**c))
- assert census['pages']==1651 and census['bindings']==locked and census['rows']==json.loads(json.dumps(rows))
+ assert census['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and census['bindings']==locked and census['rows']==json.loads(json.dumps(rows))
  expected=sorted(rows,key=lambda q:(q['source_sha256'],q['owner'],q['row'],q['col']))[:2];assert len(qs)<=len(expected)
  processor=None
  if qs:
@@ -128,6 +128,6 @@ def verify(folder,source,pages,*,plan=None,frozen=None):
   for sub,p,data in [('raw',rp,nr),('markdown',mp,nm)]:
    target=folder/'selected_predictions'/sub/p.name;assert target.is_file() and not target.is_symlink() and target.read_bytes()==data
  assert decisions==load(folder/'compose.json')['decisions']
- for sub in ['raw','markdown']:assert len(list((folder/'selected_predictions'/sub).iterdir()))==1651
+ for sub in ['raw','markdown']:assert len(list((folder/'selected_predictions'/sub).iterdir()))==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  result=dict(actual_attempts=actual_n,extra_prompt_tokens=0 if offline else tokens['prompt_tokens'],extra_completion_tokens=0 if offline else tokens['completion_tokens'],known_usage_attempts=0 if offline else known,unknown_usage_attempts=0 if offline else n-known,offline_observation_replay=offline,reused_observations=n if offline else 0,failed=0 if offline else n-known,missing_usage=0 if offline else n-known,retries=0,maximum_attempts=2,source_cap=4,owner_cap=1,wall_seconds=0 if offline else execution.get('wall_seconds',0),runtime_seconds=completion['wall_seconds']+completion['admission_seconds'],risk_pages=len({r['source'] for r in rows}),risk_cells=len(rows),selected_cells=sum(d['accepted'] for d in decisions),changed_pages=changed)
  return result,time.monotonic()-started

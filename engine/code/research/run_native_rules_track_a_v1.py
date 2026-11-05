@@ -52,7 +52,7 @@ def main():
  assert a.freeze and a.out
  frozen=load(a.freeze);assert closure==frozen['source_hashes'] and frozen['base']==BASE and frozen['tail']==TAIL
  native=Path(a.native).resolve();pages=Path(a.pages).resolve();out=Path(a.out).resolve();auditpath=ROOT/'reports/rsi_single_model_native_inputs_v1.json';audit=load(auditpath);assert sha(auditpath)==frozen['native_protocol_audit_sha256']
- manifest=load(pages);ids={x['id'] for x in manifest};assert len(manifest)==len(ids)==1651
+ manifest=load(pages);ids={x['id'] for x in manifest};assert len(manifest)==len(ids)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  matches=[x for x in audit['runs'].values() if (ROOT/x['native']).resolve()==native]
  if a.verify_native or not matches:
   from audit_single_model_inputs_v1 import audit as verify_native
@@ -63,7 +63,7 @@ def main():
   assert len(matches)==1;binding=matches[0]
  binding_sha=hashlib.sha256(json.dumps(binding,sort_keys=True).encode()).hexdigest()
  assert sha(native/'predictions/worker_receipt.json')==binding['receipt_sha256'];assert sha(native/'predictions/route_trace.jsonl')==binding['trace_sha256'];assert sha(native/'audit/http.jsonl')==binding['http_sha256'];assert sha(pages)==audit['pages_sha256']
- manifest=load(pages);assert len(manifest)==1651;ids={x['id'] for x in manifest};assert len(ids)==1651
+ manifest=load(pages);assert len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')));ids={x['id'] for x in manifest};assert len(ids)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  stages=BASE+TAIL if a.profile=='all' else BASE if a.profile=='base' else TAIL
  source=native/'predictions';prior_order=[];parent_hashes={}
  if a.combined:

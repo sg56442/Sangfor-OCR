@@ -81,7 +81,7 @@ def verify_numeric(folder, source, native, pages, *, frozen=None, plan=None, bri
         expected.update(approved=True,approved_by='RSI')
         assert expected == actual
     manifest = load(pages)
-    assert len(manifest) == len({r['id'] for r in manifest}) == 1651
+    assert len(manifest) == len({r['id'] for r in manifest}) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     by_id = {r['id']:r for r in manifest}
     census = load(folder/'census.json')
     expected_risks = []
@@ -93,7 +93,7 @@ def verify_numeric(folder, source, native, pages, *, frozen=None, plan=None, bri
                 if verdict['eligible']:
                     expected_risks.append(dict(raw=str(raw_path),image=row['image'],owner=owner,
                                               bbox=block['bbox'],angle=block.get('angle',0),risk=verdict))
-    assert census['rows'] == expected_risks and census['pages'] == 1651
+    assert census['rows'] == expected_risks and census['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     prepared = load(folder/'processor_plan.json')
     risk_pairs = {(r['raw'],r['owner']) for r in expected_risks}
     assert len({(r['raw'],r['owner']) for r in prepared}) == len(prepared)
@@ -196,7 +196,7 @@ def materialize_numeric(folder, destination):
     destination=Path(destination);assert not destination.exists()
     for sub,ext in [('raw','json'),('markdown','md')]:
         target=destination/'predictions'/sub;target.mkdir(parents=True)
-        files=list((Path(folder)/'selector_predictions'/sub).glob('*.'+ext));assert len(files)==1651
+        files=list((Path(folder)/'selector_predictions'/sub).glob('*.'+ext));assert len(files)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         for p in files:assert p.is_file() and not p.is_symlink();os.link(p,target/p.name)
 
 
@@ -205,7 +205,7 @@ def verify_mode(folder, source, pages):
     spec=importlib.util.spec_from_file_location('numeric_tail_mode_verify',module_path)
     module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
     folder,source,pages=map(Path,[folder,source,pages])
-    receipt=load(folder/'receipt.json');assert receipt['pages']==1651 and receipt['HTTP']==0
+    receipt=load(folder/'receipt.json');assert receipt['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['HTTP']==0
     assert receipt['source_hashes'][MODE]==sha(module_path)
     changed=0
     for row in load(pages):

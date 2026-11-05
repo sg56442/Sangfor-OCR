@@ -23,7 +23,7 @@ DEPENDENCIES = 'code/experimenter/skew_frozen_0146_v2.json'
 
 def image_directory(pages):
     rows = load(pages)
-    assert len(rows) == 1651
+    assert len(rows) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     dirs = {Path(p['image']).parent for p in rows}
     assert len(dirs) == 1
     return dirs.pop()
@@ -93,7 +93,7 @@ def verify(folder, source, pages, *, plan=None, frozen=None):
         counts[verdict['reason']]=counts.get(verdict['reason'],0)+1
         if verdict['reason'] in ['overlap_with_source_skew','source_skew_not_supported']:
             rows.append(dict(source=str(image),raw=str(rp),source_sha256=locked[str(image)],gate=verdict))
-    assert len(manifest)==census['pages']==1651 and locked==census['bindings'] and counts==census['counts'] and rows==census['rows']
+    assert len(manifest)==census['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and locked==census['bindings'] and counts==census['counts'] and rows==census['rows']
     candidates=sorted([r for r in rows if r['gate']['accepted']],key=lambda r:r['source_sha256'])[:ledger['maximum']]
     assert len(qs)<=len(candidates)
     grouped={};processor=None
@@ -174,7 +174,7 @@ def verify(folder, source, pages, *, plan=None, frozen=None):
         if (nr,nm)!=(rb,mb):changed.append(name)
         for sub,p,expected in [('raw',rp,nr),('markdown',mp,nm)]:
             actual=dest/sub/p.name;assert actual.is_file() and not actual.is_symlink() and actual.read_bytes()==expected
-    assert all(len(list((dest/sub).iterdir()))==1651 for sub in ['raw','markdown'])
+    assert all(len(list((dest/sub).iterdir()))==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) for sub in ['raw','markdown'])
     return dict(actual_attempts=n,extra_prompt_tokens=tokens['prompt_tokens'],extra_completion_tokens=tokens['completion_tokens'],
         failed=n-known,missing_usage=n-known,retries=0,maximum_attempts=ledger['maximum'],source_cap=4,owner_cap=1,
         wall_seconds=execution.get('wall_seconds',0),runtime_seconds=completion['wall_seconds']+completion['admission_seconds'],

@@ -34,7 +34,7 @@ def main():
  assert O.is_relative_to(R/'runs') and not O.exists() or (O.is_relative_to(R/'runs') and not (O/'receipt.json').exists())
  assert not O.is_relative_to(B) and not B.is_relative_to(O)
  hashes=admit(cfg,b);admission=time.monotonic()-t
- files=sorted((B/'raw').glob('*.json'));assert len(files)==1651
+ files=sorted((B/'raw').glob('*.json'));assert len(files)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  images={p.stem:p for p in P.iterdir() if p.is_file()};binding={};records=[]
  for p in files:
   m=B/'markdown'/(p.stem+'.md');s=images[p.stem]
@@ -58,6 +58,6 @@ def main():
    for v in ['generator','selected']:
     (O/(v+'_predictions/raw')/p.name).write_text(json.dumps(raw,ensure_ascii=False,indent=2));(O/(v+'_predictions/markdown')/m.name).write_bytes(md.encode())
  census=time.monotonic()-scan;admit(cfg,b)
- receipt=dict(pages=1651,rows=rows,bindings=binding,input_sha256=digest,source_hashes=hashes,seconds=time.monotonic()-t,admission_seconds=admission,binding_seconds=bind_seconds,copy_seconds=copy_seconds,census_compose_seconds=census,HTTP=0,prompt_tokens=0,completion_tokens=0,GPU_seconds=0,configured=True,triggered=len(rows),applied=sum(x['accepted'] for r in rows for x in r['outcomes']),consumed='No new model input; original native observations only',selected='generator_equals_selected',scored='offline paired separately')
+ receipt=dict(pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),rows=rows,bindings=binding,input_sha256=digest,source_hashes=hashes,seconds=time.monotonic()-t,admission_seconds=admission,binding_seconds=bind_seconds,copy_seconds=copy_seconds,census_compose_seconds=census,HTTP=0,prompt_tokens=0,completion_tokens=0,GPU_seconds=0,configured=True,triggered=len(rows),applied=sum(x['accepted'] for r in rows for x in r['outcomes']),consumed='No new model input; original native observations only',selected='generator_equals_selected',scored='offline paired separately')
  (O/'receipt.json').write_text(json.dumps(receipt,ensure_ascii=False,indent=2));print(json.dumps({k:v for k,v in receipt.items() if k not in ['rows','bindings','source_hashes']}))
 if __name__=='__main__':main()

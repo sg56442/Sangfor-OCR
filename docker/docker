@@ -1,0 +1,57 @@
+#!/usr/bin/python3
+"""Stand-in for the docker CLI calls made by the processing pipeline.
+
+The model service is reached over HTTP only; no container is controlled from here.
+
+  docker exec [-i] [-e KEY=VALUE]... SERVICE COMMAND [ARG]...
+      Runs COMMAND in this container. "python3" is the processor environment (/opt/proc): the
+      transformers / torch / torchvision / pillow / numpy versions of the vLLM 0.8.5 server image,
+      on CPU, as the pipeline's image-processor replays expect.
+  docker inspect SERVICE
+      Describes the model service of this run: running, MODEL=/opt/p2t10/model, read-only model
+      mount, and an identifier derived from the service name.
+"""
+import hashlib
+import json
+import os
+import sys
+
+PROCESSOR_PYTHON = "/opt/proc/bin/python3"
+
+
+def service_id(name):
+    return hashlib.sha256(("sangfor-ocr-service:" + name).encode()).hexdigest()
+
+
+def main(argv):
+    if len(argv) >= 2 and argv[0] == "inspect":
+        name = argv[1]
+        print(json.dumps([{
+            "Id": service_id(name),
+            "Name": "/" + name,
+            "State": {"Running": True},
+            "Config": {"Env": ["MODEL=/opt/p2t10/model"]},
+            "Mounts": [{"Destination": "/opt/p2t10/model", "RW": False}],
+        }]))
+        return 0
+    if argv and argv[0] == "exec":
+        env = dict(os.environ)
+        rest = argv[1:]
+        while rest and rest[0].startswith("-"):
+            flag = rest.pop(0)
+            if flag in ("-e", "--env"):
+                key, _, value = rest.pop(0).partition("=")
+                env[key] = value
+            elif flag not in ("-i", "--interactive"):
+                sys.exit(f"docker stand-in: unsupported exec option {flag}")
+        command = rest[1:]  # rest[0] is the service name
+        if not command:
+            sys.exit("docker stand-in: exec without a command")
+        if command[0] == "python3":
+            command[0] = PROCESSOR_PYTHON
+        os.execvpe(command[0], command, env)
+    sys.exit(f"docker stand-in: unsupported invocation: docker {' '.join(argv)}")
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

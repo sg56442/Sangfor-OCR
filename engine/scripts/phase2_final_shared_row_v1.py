@@ -60,10 +60,10 @@ def verify_shared_row(folder,source,native,pages,*,frozen=None,plan=None,observa
         from shared_header_admission_0058 import request
         expected=request(folder);expected.update(approved=True,approved_by='RSI')
         assert expected==load(folder/'final_permit.json')
-    manifest=load(pages);by_id={q['id']:q for q in manifest};assert len(by_id)==len(manifest)==1651
+    manifest=load(pages);by_id={q['id']:q for q in manifest};assert len(by_id)==len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     binding={str(source/'raw'/(name+'.json')):sha(source/'raw'/(name+'.json')) for name in by_id}
     assert binding==load(folder/'census_input_binding.json')
-    census=load(folder/'census.json');assert census['pages']==1651 and census['HTTP']==0
+    census=load(folder/'census.json');assert census['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and census['HTTP']==0
     assert census['input_binding_sha256']==hashlib.sha256(json.dumps(binding,sort_keys=True).encode()).hexdigest()
     risks=[q for q in census['rows'] if q['input_risk']]
     assert census['rows']==sorted(census['rows'],key=lambda q:q['priority'])
@@ -149,7 +149,7 @@ def verify_shared_row(folder,source,native,pages,*,frozen=None,plan=None,observa
         pending[rp.stem]=prior;prior['re']+=re;prior['me']+=me;selected.append(dict(page=rp.stem,owner=q['owner'],decision=d))
     candidate=folder/'selected_predictions'
     for sub in ['raw','markdown']:
-        assert len(list((candidate/sub).iterdir()))==1651
+        assert len(list((candidate/sub).iterdir()))==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         for name in by_id:
             p=source/sub/(name+('.json' if sub=='raw' else '.md'));dest=candidate/sub/p.name
             expected=p.read_bytes()

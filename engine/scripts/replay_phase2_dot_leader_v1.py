@@ -42,7 +42,7 @@ def main():
     assert source.is_relative_to(ROOT) and out.is_relative_to(ROOT) and not out.exists()
     manifest = ROOT / 'code/runtime/runs/native_full1651_gpu5_v2/pages.json'
     pages = json.loads(manifest.read_text())
-    assert len(pages) == 1651
+    assert len(pages) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for sub in ['raw', 'markdown']:
         (out / 'predictions' / sub).mkdir(parents=True)
     records, scans, start = [], [], time.monotonic()

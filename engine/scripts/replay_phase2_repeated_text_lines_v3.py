@@ -16,7 +16,7 @@ def main():
     source,pages,out=map(lambda p:Path(p).resolve(),[a.inputs,a.pages,a.out]);assert out.is_relative_to(ROOT) and not out.exists();out.mkdir(parents=True)
     began=time.monotonic();records=[];binding={};changed=[]
     for sub in ['raw','markdown']:(out/'predictions'/sub).mkdir(parents=True)
-    manifest=load(pages);assert len(manifest)==1651
+    manifest=load(pages);assert len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for page in manifest:
         rp=source/'raw'/(page['id']+'.json');mp=source/'markdown'/(page['id']+'.md');rb,md=rp.read_bytes(),mp.read_bytes();raw=json.loads(rb);re=[];me=[];im=None;proposals=[]
         for p in [rp,mp]:binding[str(p)]=sha(p)
@@ -55,6 +55,6 @@ def main():
             if data==p.read_bytes():os.link(p,dest)
             else:dest.write_bytes(data)
         if im is not None:im.close()
-    save(out/'receipt.json',dict(at=now(),status='COMPLETE_DIAGNOSTIC',inputs=str(source),pages=1651,manifest=str(pages),manifest_sha256=sha(pages),bindings=binding,records=records,changed_pages=changed,new_HTTP=0,GT_hidden=True,network_isolated=True,seconds=time.monotonic()-began,source_hashes={str(ROOT/f):sha(ROOT/f) for f in ['scripts/phase2_repeated_text_lines_v1.py','scripts/replay_phase2_repeated_text_lines_v3.py']}))
+    save(out/'receipt.json',dict(at=now(),status='COMPLETE_DIAGNOSTIC',inputs=str(source),pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),manifest=str(pages),manifest_sha256=sha(pages),bindings=binding,records=records,changed_pages=changed,new_HTTP=0,GT_hidden=True,network_isolated=True,seconds=time.monotonic()-began,source_hashes={str(ROOT/f):sha(ROOT/f) for f in ['scripts/phase2_repeated_text_lines_v1.py','scripts/replay_phase2_repeated_text_lines_v3.py']}))
     print(dict(changed_pages=changed,records=len(records),seconds=time.monotonic()-began))
 if __name__=='__main__':main()

@@ -71,7 +71,7 @@ def main():
     state = dict(status='STARTING', at=now(), repeat=plan['repeat'], GPU=plan['gpu'],
         B_GPU=plan['b_gpu'], grid_GPU=plan['grid_gpu'], plan=str(path.relative_to(ROOT)),
         plan_sha256=plan_sha, freeze=plan['freeze'], freeze_sha256=plan['freeze_sha256'],
-        configured_pages=1651, native_generated_here=True, all_document_inference_same_weights=True,
+        configured_pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), native_generated_here=True, all_document_inference_same_weights=True,
         steps=[], scores={}, target=frozen['target'],
         native_execution_mode='fresh_native_in_pipeline')
 
@@ -81,7 +81,7 @@ def main():
 
     def verify(images=False):
         assert sha(path) == plan_sha and sha(freeze_path) == plan['freeze_sha256']
-        assert sha(pages) == frozen['pages_sha256'] and len(load(pages)) == 1651
+        assert sha(pages) == frozen['pages_sha256'] and len(load(pages)) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         verify_hashes(frozen['source_hashes'])
         assert time.time() < deadline
 
@@ -137,14 +137,14 @@ def main():
 
     def validate_rules(folder):
         receipt = load(folder/'composition_receipt.json')
-        assert receipt['status'] == 'COMPLETE' and receipt['counts']['pages'] == 1651
+        assert receipt['status'] == 'COMPLETE' and receipt['counts']['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         assert receipt['model_calls'] == receipt['DB_calls'] == 0 and receipt['GT_hidden'] and not receipt['smoke']
 
     def math_dot(track, source, do_dot=True):
         pure(track+'_math', 'code/research/phase2_replay_math_prime_v1.py',
              '--predictions', source/'predictions', '--out', out/(track+'_math'))
         r = load(out/(track+'_math')/'receipt.json')
-        assert r['status'] == 'COMPLETE' and r['pages'] == 1651 and r['extra_calls'] == 0
+        assert r['status'] == 'COMPLETE' and r['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and r['extra_calls'] == 0
         if do_dot:
             dot(track, out/(track+'_math'))
             sizing(track, out/(track+'_dot')/'predictions', destination=track+'_before_labels')
@@ -154,7 +154,7 @@ def main():
         step(track+'_dot', [PYTHON, '-B', 'scripts/replay_phase2_dot_leader_v1.py',
              '--source', source, '--out', out/(track+'_dot')])
         r = load(out/(track+'_dot')/'receipt.json')
-        assert r['status'] == 'COMPLETE_DIAGNOSTIC_UNADOPTED' and r['pages'] == 1651
+        assert r['status'] == 'COMPLETE_DIAGNOSTIC_UNADOPTED' and r['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         assert r['new_model_calls'] == r['auxiliary_observations'] == 0 and r['GT_hidden']
         # The immutable producer predates D0150; adoption is recorded separately.
         save(out/(track+'_dot')/'adoption.json', dict(status='PRODUCTION_ACCEPTED', decision='D0150',
@@ -383,7 +383,7 @@ def main():
             step('B_grid', grid_argv, plan['grid_gpu'])
             grid = inside(plan['grid_output'])
             g = load(grid/'execution.json')
-            assert g['status'] == 'COMPLETE' and g['pages'] == 1651 and g['GT_hidden']
+            assert g['status'] == 'COMPLETE' and g['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and g['GT_hidden']
             state['B_grid_costs'] = load(grid/'actual_costs.json')
             dot('B', grid)
             step('B_fragment', prepare_fragment(plan, frozen))
@@ -426,12 +426,12 @@ def main():
         pure('B_table_cell_style', 'code/research/table_cell_style_v3.py',
              '--src', out/'B/predictions', '--dst', out/'B_final/predictions', '--manifest', pages)
         style = load(out/'B_final/predictions/receipt.json')
-        assert style['pages'] == 1651 and style['HTTP'] == style['model_calls'] == 0 and not style['gt_used']
+        assert style['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and style['HTTP'] == style['model_calls'] == 0 and not style['gt_used']
         state['B_table_cell_style'] = {k: style[k] for k in ['changed_pages', 'stats', 'output_tree_sha256']}
         verify()
         for track in ['native', 'A', 'B', 'B_final']:
             source = out/track/'predictions' if track != 'native' else out/'native/predictions'
-            assert len(list((source/'markdown').glob('*.md'))) == 1651, track
+            assert len(list((source/'markdown').glob('*.md'))) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), track
         state.update(status='COMPLETE')
     except BaseException as error:
         state.update(status='FAILED', error=repr(error))

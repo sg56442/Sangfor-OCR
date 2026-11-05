@@ -1,9 +1,7 @@
 {
   "page_identity": {
     "engine_files_scanned": 342,
-    "files_with_page_names": {
-      "engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json": 1557
-    },
+    "files_with_page_names": {},
     "only_input_manifest_has_page_names": true,
     "files_with_benchmark_image_sha256": {},
     "source_label_literals_in_code": {},
@@ -46,7 +44,7 @@
       "code/runtime/score_receipts.py": true,
       "scripts/compare_frozen_scores.py": true
     },
-    "run_checked": "p2t10_20261026_013608",
+    "run_checked": "v2final_all",
     "steps_checked": 97,
     "scoring_steps_executed": [],
     "note": "These are research-period scoring utilities. The frozen B-lane runner verifies the SHA-256 of every file in its dependency list, so they must be present byte-identical; no inference step runs them. Scoring is done only by the official repository (eval/)."

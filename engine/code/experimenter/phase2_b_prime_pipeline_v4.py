@@ -23,7 +23,7 @@ def main():
  if run.returncode==0 and a.compare:
   ref=Path(a.compare);mismatches=[];n=0
   for sub,ext in [('raw','json'),('markdown','md')]:
-   files=list((out/'predictions'/sub).glob('*.'+ext));assert len(files)==1651
+   files=list((out/'predictions'/sub).glob('*.'+ext));assert len(files)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
    for f in files:
     n+=1
     if f.read_bytes()!=(ref/'predictions'/sub/f.name).read_bytes():mismatches.append(str(f.relative_to(out)))

@@ -78,6 +78,6 @@ def main():
    if not parents:continue
    with Image.open(p['image']) as im:geo=geometry(im,b,g,parents)
    rows.append(dict(source=p['image'],raw=str(path.relative_to(R)),owner=i,parents=parents,geometry=geo))
- q=dict(pages=1651,tables=tables,lexical_tables=len(rows),physical_sources=len({r['source'] for r in rows}),geometry_counts=Counter(r['geometry']['reason'] for r in rows),proposals=sum(p['eligible'] for r in rows for p in r['geometry']['proposals']),wall_seconds=time.monotonic()-start,rows=rows)
+ q=dict(pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),tables=tables,lexical_tables=len(rows),physical_sources=len({r['source'] for r in rows}),geometry_counts=Counter(r['geometry']['reason'] for r in rows),proposals=sum(p['eligible'] for r in rows for p in r['geometry']['proposals']),wall_seconds=time.monotonic()-start,rows=rows)
  (O/'census_v3.json').write_text(json.dumps(q,ensure_ascii=False,indent=2));print({k:v for k,v in q.items() if k!='rows'})
 if __name__=='__main__':main()

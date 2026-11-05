@@ -29,14 +29,14 @@ def check(folder, source, work):
     start = time.monotonic()
     receipt = load(folder/'receipt.json')
     assert receipt['status'] == 'COMPLETE_CANDIDATE_NOT_SCORED'
-    assert receipt['pages'] == 1651 and receipt['new_HTTP'] == 0
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['new_HTTP'] == 0
     assert receipt['GT_hidden'] and receipt['network_isolated'] and not receipt['runtime_GT']
     assert receipt['dynamic_current_input_renderer']
     assert Path(receipt['source']).resolve() == source
     verify_hashes(receipt['source_hashes'])
     records = receipt['records']
     ids = {r['page_evidence_only'] for r in records}
-    assert len(records) == len(ids) == 1651
+    assert len(records) == len(ids) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     assert not work.exists()
     work.mkdir()
     for sub, ext in [('raw','.json'), ('markdown','.md')]:
@@ -81,7 +81,7 @@ def check(folder, source, work):
                 assert row['input_'+sub+'_sha256'] == row['output_'+sub+'_sha256']
     assert receipt['changed_pages'] == sum(bool(r['changes']) for r in records)
     assert receipt['changed_blocks'] == sum(len(r['changes']) for r in records)
-    save(work/'result.json', dict(status='PASS', pages=1651, new_HTTP=0,
+    save(work/'result.json', dict(status='PASS', pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), new_HTTP=0,
         current_input_fresh_dynamic_render=True, source=str(source),
         receipt_sha256=sha(folder/'receipt.json'), wall_seconds=time.monotonic()-start))
 

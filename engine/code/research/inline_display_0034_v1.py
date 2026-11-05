@@ -13,12 +13,16 @@ def parse(s):
  if len(ms)<2 or any(ord(c)<32 for c in s):return None
  prefix=s[:ms[0].start()]
  if not re.fullmatch(r'\s*[A-Za-z]+(?:[ -][A-Za-z]+){1,4}\s+',prefix):return None
+ # A standalone label starts with a capital letter; a lowercase start continues a sentence.
+ if not prefix.strip()[0].isupper():return None
  prose=[];cursor=ms[0].start()
  for m in ms:
   p=s[cursor:m.start()]
   if any(c in p for c in '{}\\$'):return None
   prose.append(p);cursor=m.end()
  tail=s[cursor:]
+ # A sentence boundary inside the body or tail means running prose, not one displayed statement.
+ if re.search(r'[.!?]\s+[A-Z]',''.join(prose[1:])+tail):return None
  if any(c in tail for c in '{}\\$'):return None
  if sum(len(re.findall(r'[A-Za-z]+',p)) for p in prose+[tail])>10:return None
  if not any(re.search(r'=|<|>|\\(?:geq?|leq?|in|equiv|approx)\b',m[2]) for m in ms):return None

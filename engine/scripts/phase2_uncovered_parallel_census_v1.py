@@ -36,7 +36,7 @@ def main():
         os.execvp(args[0],args)
     from single_model_selective_v1 import HIDDEN
     assert all(Path(p).stat().st_size==0 for p in HIDDEN)
-    begin=time.monotonic();images={p.stem:p for p in pages.iterdir() if p.is_file()};files=sorted((source/'raw').glob('*.json'));assert len(files)==1651
+    begin=time.monotonic();images={p.stem:p for p in pages.iterdir() if p.is_file()};files=sorted((source/'raw').glob('*.json'));assert len(files)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     tasks=[(str(p),str(images[p.stem])) for p in files];rows=[]
     with concurrent.futures.ProcessPoolExecutor(max_workers=a.workers,mp_context=multiprocessing.get_context('spawn')) as pool:
         for row in pool.map(page_row,tasks,chunksize=2):

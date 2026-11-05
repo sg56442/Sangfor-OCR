@@ -17,7 +17,7 @@ def binding(source, pages, budget):
     source, pages = Path(source).resolve(), Path(pages).resolve()
     assert source.is_relative_to(ROOT) and 0 <= budget <= 8
     manifest = load(pages)
-    assert len(manifest) == len({p['id'] for p in manifest}) == 1651
+    assert len(manifest) == len({p['id'] for p in manifest}) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     locked = {str(pages): sha(pages)}
     for p in manifest:
         for sub, ext in [('raw', '.json'), ('markdown', '.md')]:
@@ -62,7 +62,7 @@ def verify(source, output, pages, *, frozen=None, plan=None, track=None):
     budget = receipt['request_binding']['budget']
     locked, request = binding(source, pages, budget)
     assert receipt['inputs'] == str(source) and receipt['pages_manifest_sha256'] == sha(pages)
-    assert receipt['pages'] == 1651 and receipt['HTTP'] == 0 and receipt['GT_hidden'] and receipt['network_disabled']
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['HTTP'] == 0 and receipt['GT_hidden'] and receipt['network_disabled']
     assert request == receipt['request_binding'] and locked == load(output/'input_binding.json')
     assert request['dependencies'] == load(output/'dependencies.json')
     verify_hashes(request['dependencies'])
@@ -101,8 +101,8 @@ def verify(source, output, pages, *, frozen=None, plan=None, track=None):
                 assert {k:v for k,v in b.items() if k!='content'} == {k:v for k,v in a.items() if k!='content'}
                 assert BeautifulSoup(b['content'], 'html.parser').get_text() == BeautifulSoup(a['content'], 'html.parser').get_text()
     assert records == receipt['records'] and changed == receipt['changed_pages'] and owners == receipt['changed_owners']
-    assert all(len(list((output/'predictions'/sub).iterdir())) == 1651 for sub in ['raw', 'markdown'])
-    return dict(pages=1651, changed_pages=changed, changed_owners=owners, new_HTTP=0,
+    assert all(len(list((output/'predictions'/sub).iterdir())) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) for sub in ['raw', 'markdown'])
+    return dict(pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), changed_pages=changed, changed_owners=owners, new_HTTP=0,
                 receipt_sha256=sha(output/'receipt.json'), replay_seconds=receipt['wall_seconds'],
                 verification_seconds=time.monotonic()-began)
 

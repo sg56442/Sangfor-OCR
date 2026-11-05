@@ -8,7 +8,7 @@ def main():
  ap=argparse.ArgumentParser()
  for name in ['inputs','pages','out','gpu']:ap.add_argument('--'+name,required=True)
  ap.add_argument('--max-plan-rows',type=int,default=0);ap.add_argument('--budget',type=int,default=32);ap.add_argument('--ledger');ap.add_argument('--max-new-http',type=int,default=32);ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--hidden',action='store_true');ap.add_argument('--check-time-only',action='store_true');ap.add_argument('--final-validation-admission');ap.add_argument('--final-validation-sha256');a=ap.parse_args();assert a.gpu in ['0','1','3'] and 0<=a.budget<=32
- base=Path(a.inputs).resolve();O=Path(a.out).resolve();assert O.parent==R/'runs';pages=Path(a.pages).resolve();images={p.stem:p for p in pages.iterdir() if p.is_file()};files=sorted((base/'raw').glob('*.json'));assert len(files)==1651
+ base=Path(a.inputs).resolve();O=Path(a.out).resolve();assert O.parent==R/'runs';pages=Path(a.pages).resolve();images={p.stem:p for p in pages.iterdir() if p.is_file()};files=sorted((base/'raw').glob('*.json'));assert len(files)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  binding=dict(max_plan_rows=a.max_plan_rows,kind='prose_current_input',inputs=str(base),pages=str(pages),out=str(O),gpu=a.gpu,budget=a.budget,ledger=a.ledger,max_new_http=a.max_new_http,input_sha256=hashlib.sha256(json.dumps([(p.name,sha(p),sha(base/'markdown'/(p.stem+'.md')),sha(images[p.stem])) for p in files]).encode()).hexdigest())
  from phase2_final_time_gate_v1 import deadline
  end=deadline(R,__file__,binding,a.final_validation_admission,a.final_validation_sha256)

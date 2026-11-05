@@ -6,12 +6,14 @@
     "launch": "engine/code/runtime/mineru_server.sh (max_model_len 8192, max_num_seqs 45, max_num_batched_tokens 16384, bf16, gpu_memory_utilization 0.7)"
   },
   "engine": {
-    "image": "sangfor-ocr-engine:1.0",
-    "build": "docker build -f docker/Dockerfile.engine -t sangfor-ocr-engine:1.0 docker/",
+    "image": "sangfor-ocr-engine:2.0",
+    "build": "docker build -f docker/Dockerfile.engine -t sangfor-ocr-engine:2.0 docker/",
     "base": "ubuntu:24.04@sha256:68ee22004a9109b44973313b02ff7b1de250f1de0f5ecb628d73f579aaff33ac",
     "python": "3.12.3 (Ubuntu 24.04)",
     "texlive": "2023.20240207-1",
-    "packages": "docker/requirements-engine.txt"
+    "packages": "docker/requirements-engine.txt, pinned by docker/requirements-engine.lock",
+    "processor_environment": "/opt/proc: docker/requirements-processor.txt (transformers 4.51.3, torch 2.6.0, torchvision 0.21.0, pillow 11.2.1, numpy 2.2.5 as in vllm/vllm-openai:v0.8.5)",
+    "privileges": "none (no CAP_SYS_ADMIN, no Docker socket)"
   },
   "official_evaluation": {
     "repository": "https://github.com/opendatalab/OmniDocBench",

@@ -3,14 +3,14 @@
   "approved_by": "RSI",
   "run_binding": {
     "inputs": "/opt/p2t10/engine/runs/phase2_semantic_prose_B_second_v2/predictions",
-    "manifest_sha256": "dba30aafee85ff4160d3902a6c2263f213fe6f0470e5642ccfbef228ace42def",
+    "manifest_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "dependencies": {
       "/opt/p2t10/engine/code/experimenter/single_model_selective_v1.py": "b0958f287841a3143a4d6e1374fd57cc3a37d330b2272f3d53b129f49b005b09",
       "/opt/p2t10/engine/code/research/centered_record_0071_v2.py": "9798fb10865a31395e43d9dcf44e23e1915202f4ef9ab97d88cda99690f175cb",
-      "/opt/p2t10/engine/code/research/centered_runtime_0071_v4.py": "4dc7491d65095132f52fbc6a5e695e32d6cfec96a9fbf28b108f2030563e94c1",
+      "/opt/p2t10/engine/code/research/centered_runtime_0071_v4.py": "10abb030625a8099c06b41198f8f12d4c07fee9c6b11494fd70141c82f82b7cc",
       "/opt/p2t10/engine/code/research/connective_span_0069.py": "6934666c19909f38f37e29a2183bb1fb65e4049f149c56a5266a646a2c8a6c0b",
       "/opt/p2t10/engine/code/research/repeated_group_0047.py": "0f509535becde789484217d6c9c48fc94e7317c807bab3652ae78979a91dbfcc",
-      "/opt/p2t10/engine/code/research/repeated_runtime_0048b.py": "0a144f95d67023ea6b6eb40623136ba681238c9f4223be5772ba13a93bde80d2",
+      "/opt/p2t10/engine/code/research/repeated_runtime_0048b.py": "25872088b6226c125d65322c4c541864069184898e5cc3ad21e5fb0e11aad69e",
       "/opt/p2t10/engine/code/research/spacing_apply_0046.py": "c032c640659dfa5e62235b471c75da0e38e5c6770c5e295fd169a0cb20559b50",
       "/opt/p2t10/engine/code/research/spacing_gate_0042.py": "35b60b90a9d5257e3ac3699c293d0eb644cce1c5da2304baedf4a476bfaf4700",
       "/opt/p2t10/engine/code/research/spacing_geometry_0042.py": "e5879735c52568cfc523080b856cf98d78b8015ab19e4fb835a653c439473bda",
@@ -18,11 +18,11 @@
       "/opt/p2t10/engine/code/research/wrapped_view_0045.py": "d0423382c69a80d222b9aeaab9544d4eb2dc92a191ea2577091211884dc6f210",
       "/opt/p2t10/engine/code/runtime/e_current_v1.py": "46ca13ce121a0a31b8d5ab7819b060514aded56f3f355b52b6d4b47e1190214a",
       "/opt/p2t10/engine/scripts/compare_frozen_scores.py": "aad073ac03bf67d398195b7e6f207f8e622b668efff45f162efdf5c0b01e7a40",
-      "/opt/p2t10/engine/scripts/phase2_array_label_runtime_v1.py": "002a540af066fcd965f18609d8a6f205addf32aafffb5f8985bfa4ae57dc3c17",
-      "/opt/p2t10/engine/scripts/phase2_array_prose_label_v1.py": "962c74efeee532d8ee19fae58a5eafe6051adc9823b7144803fa471f32ebf975",
+      "/opt/p2t10/engine/scripts/phase2_array_label_runtime_v1.py": "d18f50425dd7ae095f5548e879033802f5083ba31f00d34153f6a3fbf8646a47",
+      "/opt/p2t10/engine/scripts/phase2_array_prose_label_v1.py": "d365d19227b799d398b757dd82b65de004dc1999785a279f7be19cdfe17fc433",
       "/opt/p2t10/engine/scripts/phase2_formula_label_v1.py": "b990901e4d5bb3081f3d3279fb85fb2ea008d1c3fc560ce5343c39154057f69c",
-      "/opt/p2t10/engine/scripts/phase2_mixed_prose_runtime_v1.py": "659cb40e500f8e3ef6cb0ab6fe0e3766c7fe5e97e7e1eb19fd63e4aacfda6d8d",
-      "/opt/p2t10/engine/scripts/phase2_mixed_prose_scope_v4.py": "6bdfe85f53f7cfea9286e5b1465cf13a9205d6d01c82ddc3887fc4973d6b4185"
+      "/opt/p2t10/engine/scripts/phase2_mixed_prose_runtime_v1.py": "7db597943eff869775d0376ed261bdc1455a8ca01d58141d3011719f8955da75",
+      "/opt/p2t10/engine/scripts/phase2_mixed_prose_scope_v4.py": "f9d9e560c5a278353497289ed11937af895ff88325eb274902a43d696b9e3ab4"
     },
     "input_binding_sha256": "32aae4dcfa4e6924841355e46772b881ae18e011b41bf039dc1dfd41c84e0dfb",
     "budget": 8,

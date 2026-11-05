@@ -69,11 +69,11 @@ def verify(source, output, pages):
             changed.append(page['id'])
         for im in images:
             im.close()
-    assert len(load(pages)) == 1651
-    assert all(len(list((output/'predictions'/sub).iterdir())) == 1651 for sub in ['raw','markdown'])
+    assert len(load(pages)) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
+    assert all(len(list((output/'predictions'/sub).iterdir())) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) for sub in ['raw','markdown'])
     assert changed == receipt['changed_pages']
     assert [(v['page'],v['owner'],v['rule']) for v in selected] == [(v['page'],v['owner'],v['rule']) for v in receipt['records'] if v['applied']]
-    return dict(pages=1651, changed_pages=changed, selected=selected, new_HTTP=0,
+    return dict(pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), changed_pages=changed, selected=selected, new_HTTP=0,
                 receipt_sha256=sha(output/'receipt.json'), replay_seconds=receipt['seconds'],
                 verification_seconds=time.monotonic()-started)
 

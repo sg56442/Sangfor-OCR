@@ -61,7 +61,7 @@ def main():
    q=gate(im,raw['blocks'],i,md.read_bytes().decode())
    row=dict(source=str(src),raw=str(f),source_sha256=bindings[-1]['source_sha256'],owner=i,gate=q,view_pixel_sha256=hashlib.sha256(im.crop(q['rect']).tobytes()).hexdigest())
    (rows if q['accepted'] else rejected).append(row)
- assert len(bindings)==1651
+ assert len(bindings)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  rows.sort(key=lambda q:(q['view_pixel_sha256'],q['owner']));counts={};queue=[]
  for q in rows:
   sh=q['source_sha256'];q['budget_admitted']=len(queue)<a.budget and counts.get(sh,0)<4

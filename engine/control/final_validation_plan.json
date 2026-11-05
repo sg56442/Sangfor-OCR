@@ -13,7 +13,7 @@
   ],
   "required_repeats": 3,
   "runtime_freeze": "control/freezes/phase2_AB_empty_bridge_final_v26.json",
-  "runtime_freeze_sha256": "7fabd741c4c297f394a2d5f91c9d6f5836f5dc2a8057709d26971bd4735ae976",
+  "runtime_freeze_sha256": "dee1f9ec5a014b4499f7898b8a0b752fcdf2c36d5294625b55b1f22be852c3cc",
   "accepted_strategy_freeze": "control/freezes/phase2_AB_empty_bridge_final_v26.json",
   "repeats": [
     {

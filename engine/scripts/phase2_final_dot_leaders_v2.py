@@ -9,14 +9,14 @@ def verify_dot_leaders(folder, source, pages):
     folder, source, pages = map(Path, [folder, source, pages])
     receipt = load(folder/'receipt.json')
     assert receipt['status'] == 'COMPLETE_DIAGNOSTIC_UNADOPTED'
-    assert receipt['pages'] == 1651 and receipt['new_model_calls'] == receipt['auxiliary_observations'] == 0
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['new_model_calls'] == receipt['auxiliary_observations'] == 0
     assert receipt['GT_hidden'] and receipt['network_isolated'] and not receipt['runtime_GT']
     assert Path(receipt['source']).resolve() == source.resolve()
     assert receipt['source_hashes'][str(pages.resolve())] == sha(pages)
     verify_hashes(receipt['source_hashes'])
     ids = {p['id'] for p in load(pages)}
     rows = receipt['records']
-    assert len(rows) == len(ids) == 1651 and {r['page_evidence_only'] for r in rows} == ids
+    assert len(rows) == len(ids) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and {r['page_evidence_only'] for r in rows} == ids
     for kind, ext in [('raw','.json'),('markdown','.md')]:
         assert {p.stem for p in (folder/'predictions'/kind).glob('*'+ext)} == ids
         for row in rows:

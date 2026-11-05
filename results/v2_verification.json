@@ -1,0 +1,58 @@
+{
+  "description": "Checks of the v2 repository (any-image input, unprivileged processing container, pinned processing image, inline_display tightening) against the submitted predictions.",
+  "deterministic_replay": {
+    "method": "CPU replay: the native output of the run that produced results/Sangfor-OCR_OmniDocBench_v1.6_predictions.zip is reused and every later model request is answered from that run's recorded responses; the page list is generated from the image directory and hash records are refreshed as infer.py does.",
+    "processing_image_built_from_repository": {
+      "image": "sangfor-ocr-engine:2.0",
+      "privileges": "none",
+      "compare_with_submitted_predictions": {
+        "reference": 1651,
+        "output": 1651,
+        "different": 0,
+        "examples": [],
+        "reference_tree": "4e830470e2b8ba8b8859b547737913818ae6b33e72ab3a1fe2aafc699a448fc3",
+        "output_tree": "4e830470e2b8ba8b8859b547737913818ae6b33e72ab3a1fe2aafc699a448fc3"
+      },
+      "pages": 1651,
+      "extra_requests": 1053,
+      "extra_tokens": {
+        "prompt_tokens": 363182,
+        "completion_tokens": 114912
+      }
+    }
+  },
+  "smoke_test": {
+    "description": "40 page images from DocParsingBench and olmOCR-bench (21 document categories), GPU run",
+    "pages": 40,
+    "extra_requests": 17,
+    "extra_tokens": {
+      "prompt_tokens": 7004,
+      "completion_tokens": 16170
+    }
+  },
+  "independent_gpu_run": {
+    "description": "Independent full v2 inference on OmniDocBench v1.6 (1651 pages), scored with the official f133a71 entry in the official evaluation image",
+    "pages": 1651,
+    "extra_requests": 1107,
+    "extra_tokens": {
+      "prompt_tokens": 369425,
+      "completion_tokens": 115084
+    },
+    "official_default_time_limits": {
+      "overall": 97.156,
+      "text_block_Edit_dist": 0.0304,
+      "display_formula_CDM": 98.6285,
+      "table_TEDS": 95.8798,
+      "table_TEDS_structure_only": 97.8028,
+      "reading_order_Edit_dist": 0.1187
+    },
+    "official_time_limits_2400s": {
+      "overall": 97.1975,
+      "text_block_Edit_dist": 0.02916,
+      "display_formula_CDM": 98.6285,
+      "table_TEDS": 95.8798,
+      "table_TEDS_structure_only": 97.8028,
+      "reading_order_Edit_dist": 0.11748
+    }
+  }
+}

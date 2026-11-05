@@ -72,7 +72,7 @@ def main():
     a = ap.parse_args()
     t0 = time.time()
     ids = [e["id"] for e in json.load(open(a.manifest, encoding="utf-8"))]
-    assert len(ids) == 1651 and len(set(ids)) == 1651
+    assert len(ids) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and len(set(ids)) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     if os.path.exists(a.dst) and os.listdir(a.dst):
         sys.exit("dst exists and is non-empty")
     os.makedirs(a.dst + "/raw", exist_ok=True)

@@ -140,10 +140,10 @@ def prepare_grid(plan, frozen):
     base = inside(plan['output'])
     predictions = base/'B_math/predictions'
     receipt = load(base/'B_math/receipt.json')
-    assert receipt['status'] == 'COMPLETE' and receipt['pages'] == 1651 and receipt['extra_calls'] == 0
+    assert receipt['status'] == 'COMPLETE' and receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['extra_calls'] == 0
     native_receipt = base/'native/predictions/worker_receipt.json'
     n = load(native_receipt)
-    assert n['is_complete'] and n['processed_count'] == 1651
+    assert n['is_complete'] and n['processed_count'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     assert n['model'] == frozen['model'] and n['model_weight_sha256'] == frozen['weight_sha256']
     pages_path = inside(frozen['pages'])
     pages = load(pages_path)
@@ -151,7 +151,7 @@ def prepare_grid(plan, frozen):
              pages_path, *[Path(p['image']) for p in pages]]
     admission = dict(scope='pure_same_model_B_optional_math', model=frozen['model'],
         weight_sha256=frozen['weight_sha256'], source_hashes=frozen['source_hashes'],
-        predictions=str(predictions), pages=str(pages_path), page_count=1651,
+        predictions=str(predictions), pages=str(pages_path), page_count=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),
         input_hashes={str(p): sha(p) for p in files},
         provenance=dict(native=str(native_receipt), native_sha256=sha(native_receipt),
                         B_math_receipt=str(base/'B_math/receipt.json'),

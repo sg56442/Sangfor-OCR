@@ -39,7 +39,7 @@ def main():
     source, out = Path(args.source).resolve(), Path(args.out).resolve()
     assert source.is_relative_to(ROOT) and out.is_relative_to(ROOT) and not out.exists()
     files = sorted((source/'raw').glob('*.json'))
-    assert len(files) == 1651
+    assert len(files) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for kind in ['raw', 'markdown']:
         (out/'predictions'/kind).mkdir(parents=True)
     records, start = [], time.monotonic()
@@ -73,7 +73,7 @@ def main():
                             input_raw_sha256=sha(rp), input_markdown_sha256=sha(mp),
                             output_raw_sha256=sha(ro), output_markdown_sha256=sha(mo)))
     receipt = dict(status='COMPLETE_CANDIDATE_NOT_SCORED', source=str(source),
-                   pages=1651, changed_pages=sum(bool(r['changes']) for r in records),
+                   pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), changed_pages=sum(bool(r['changes']) for r in records),
                    changed_blocks=sum(len(r['changes']) for r in records),
                    new_HTTP=0, GT_hidden=True, network_isolated=True, runtime_GT=False,
                    representation_ownership_only=True, recovered_characters=0,

@@ -63,7 +63,7 @@ def materialize_sparse(folder, destination):
     for sub,ext in [('raw','.json'),('markdown','.md')]:
         source = folder/'candidate/predictions'/sub
         paths = sorted(source.glob('*'+ext))
-        assert len(paths) == 1651
+        assert len(paths) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         target = destination/'predictions'/sub
         target.mkdir(parents=True)
         for p in paths:
@@ -83,7 +83,7 @@ def verify_footer(destination, source, pages):
     assert sha(destination/'pages.json') == receipt['manifest_sha256'] == sha(pages)
     verify_hashes(receipt['source_hashes'])
     manifest = {p['id']:p['image'] for p in load(pages)}
-    assert receipt['pages'] == len(receipt['records']) == len(manifest) == 1651
+    assert receipt['pages'] == len(receipt['records']) == len(manifest) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     assert {r['id'] for r in receipt['records']} == set(manifest)
     for row in receipt['records']:
         name = row['id']
@@ -125,7 +125,7 @@ def verify_sparse(folder, source, pages, plan=None, frozen=None, bridge=None):
     manifest = {p['id']:p['image'] for p in load(pages)}
     assert {p['id']:p['image'] for p in load(folder/'input_manifest.json')} == manifest
     census = load(folder/'census.json')
-    assert census['pages'] == len(census['input_bindings']) == len(manifest) == 1651
+    assert census['pages'] == len(census['input_bindings']) == len(manifest) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for row in census['input_bindings']:
         assert Path(row['raw']).parent.resolve() == source/'raw'
         assert Path(row['markdown']).parent.resolve() == source/'markdown'

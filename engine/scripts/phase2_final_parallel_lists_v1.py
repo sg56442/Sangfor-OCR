@@ -12,14 +12,14 @@ def verify_parallel_lists(folder, source, pages):
     folder, source, pages = map(Path, [folder, source, pages])
     receipt = load(folder/'receipt.json')
     assert receipt['status'] == 'COMPLETE_CANDIDATE_NOT_SCORED'
-    assert receipt['pages'] == 1651 and receipt['new_HTTP'] == 0
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['new_HTTP'] == 0
     assert receipt['GT_hidden'] and receipt['network_isolated'] and not receipt['runtime_GT']
     assert Path(receipt['source']).resolve() == source.resolve()
     verify_hashes(receipt['source_hashes'])
     assert receipt['source_hashes'][str(pages.resolve())] == sha(pages)
     manifest = {p['id']:p['image'] for p in load(pages)}
     records = receipt['records']
-    assert len(records) == len(manifest) == 1651
+    assert len(records) == len(manifest) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     assert {r['page_evidence_only'] for r in records} == manifest.keys()
     for sub, ext in [('raw','.json'), ('markdown','.md')]:
         assert {p.stem for p in (folder/'predictions'/sub).glob('*'+ext)} == manifest.keys()

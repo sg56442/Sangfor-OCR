@@ -16,7 +16,7 @@ DEPENDENCIES='code/experimenter/column_bridge_frozen_0147_v3.json'
 
 def input_binding(source,pages):
     source=Path(source).resolve();rows=sorted(load(pages),key=lambda r:r['id']);locked={};items=[]
-    assert len(rows)==len({p['id'] for p in rows})==1651
+    assert len(rows)==len({p['id'] for p in rows})==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for row in rows:
         rp=source/'raw'/(row['id']+'.json');mp=source/'markdown'/(row['id']+'.md');im=Path(row['image'])
         for p in [rp,mp,im]:locked[str(p)]=sha(p)
@@ -52,7 +52,7 @@ def prepare(plan,frozen,track,source):
 def verify(folder,source,pages,*,plan=None,frozen=None,track=None):
     started=time.monotonic();folder,source,pages=map(lambda p:Path(p).resolve(),[folder,source,pages])
     receipt=load(folder/'receipt.json');locked,digest=input_binding(source,pages)
-    assert receipt['pages']==1651 and receipt['HTTP']==receipt['GPU_seconds']==receipt['prompt_tokens']==receipt['completion_tokens']==0
+    assert receipt['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['HTTP']==receipt['GPU_seconds']==receipt['prompt_tokens']==receipt['completion_tokens']==0
     assert receipt['bindings']==locked and receipt['input_sha256']==digest
     verify_hashes(receipt['source_hashes']);verify_hashes(load(ROOT/DEPENDENCIES)['files'])
     if frozen is not None:
@@ -83,8 +83,8 @@ def verify(folder,source,pages,*,plan=None,frozen=None,track=None):
                 assert target.is_file() and not target.is_symlink() and target.read_bytes()==expected
     assert rows==receipt['rows'] and len(rows)==receipt['triggered'] and groups==receipt['applied']
     for v in ['generator','selected']:
-        assert all(len(list((folder/(v+'_predictions')/sub).iterdir()))==1651 for sub in ['raw','markdown'])
-    return dict(pages=1651,changed_pages=changed,groups=groups,HTTP=0,
+        assert all(len(list((folder/(v+'_predictions')/sub).iterdir()))==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) for sub in ['raw','markdown'])
+    return dict(pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),changed_pages=changed,groups=groups,HTTP=0,
         runtime_seconds=receipt['seconds'],verification_seconds=time.monotonic()-started,receipt_sha256=sha(folder/'receipt.json'))
 
 

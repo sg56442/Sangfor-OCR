@@ -49,7 +49,7 @@ def verify_column(folder,source,native,pages,*,frozen=None,plan=None,observation
         assert all(frozen['source_hashes'].get(p)==h for p,h in load(folder/'dependencies.json').items())
         from column_admission_0063 import request
         expected=request(folder);expected.update(approved=True,approved_by='RSI');assert expected==load(folder/'final_permit.json')
-    manifest=load(pages);assert len(manifest)==1651;binding=load(folder/'input_binding.json');rows=[]
+    manifest=load(pages);assert len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')));binding=load(folder/'input_binding.json');rows=[]
     for page in manifest:
         rp=source/'raw'/(page['id']+'.json');mp=source/'markdown'/(page['id']+'.md')
         for p in [rp,mp,Path(page['image'])]:assert binding[str(p)]==sha(p)
@@ -64,7 +64,7 @@ def verify_column(folder,source,native,pages,*,frozen=None,plan=None,observation
             priority=hashlib.sha256(json.dumps(dict(content=b.get('content'),bbox=bb),sort_keys=True,ensure_ascii=False).encode()).hexdigest()
             rows.append(dict(source=page['image'],source_sha256=sha(page['image']),raw=str(rp),raw_sha256=sha(rp),owner=i,priority=priority,geometry=m))
         if im is not None:im.close()
-    rows.sort(key=lambda r:r['priority']);census=load(folder/'census.json');assert rows==census['rows'] and census['pages']==1651
+    rows.sort(key=lambda r:r['priority']);census=load(folder/'census.json');assert rows==census['rows'] and census['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     qs=load(folder/'processor_plan.json');risks=[r for r in rows if r['geometry']['risk']][:8];assert len(qs)==len(risks)
     ledger=load(folder/'ledger.json');assert not ledger.get('protocol_fatal')
     if historical:assert ledger==load(observed/'ledger.json')
@@ -123,7 +123,7 @@ def verify_column(folder,source,native,pages,*,frozen=None,plan=None,observation
         nr,nm,_=assemble(rb,md,pending[stem]) if stem in pending else (rb,md,None)
         for sub,p,data in [('raw',rp,nr),('markdown',mp,nm)]:assert (folder/'selected_predictions'/sub/p.name).read_bytes()==data
         if (rb,md)!=(nr,nm):changed.append(stem)
-    assert all(len(list((folder/'selected_predictions'/sub).iterdir()))==1651 for sub in ['raw','markdown'])
+    assert all(len(list((folder/'selected_predictions'/sub).iterdir()))==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) for sub in ['raw','markdown'])
     cost=costs(ledger,observed/'audit/http.jsonl');assert cost==load(observed/'cost.json') and not cost['orphan_consumed_requests']
     result=dict(actual_attempts=cost['durable_attempts'],extra_prompt_tokens=cost['known_prompt_tokens'],extra_completion_tokens=cost['known_completion_tokens'],
         failed=sum(r['status']!='COMPLETE' for r in used),unknown_usage=cost['claims_without_consumed_response']+cost['unknown_usage_responses'],

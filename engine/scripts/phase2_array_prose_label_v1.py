@@ -49,7 +49,7 @@ def main():
  assert all(Path(p).stat().st_size==0 for p in HIDDEN)
  from PIL import Image
  base,out=Path(a.inputs).resolve(),Path(a.out).resolve();assert base.is_relative_to(ROOT) and out.is_relative_to(ROOT) and not out.exists();out.mkdir()
- pages=json.loads(Path(a.pages).read_text());assert len(pages)==1651
+ pages=json.loads(Path(a.pages).read_text());assert len(pages)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  rows=[];bindings={};start=time.monotonic()
  for p in pages:
   f=base/'raw'/(p['id']+'.json');bindings[str(f)]=hashlib.sha256(f.read_bytes()).hexdigest();raw=json.loads(f.read_text());im=None
@@ -59,6 +59,6 @@ def main():
    new,trace=transform(im,b);r=dict(page=p['id'],source=p['image'],owner=i,before=b,after=new,trace=trace);rows.append(r)
    box=[round(v*(im.width if k%2==0 else im.height)) for k,v in enumerate(b['bbox'])]
    im.crop((max(0,box[0]-35),max(0,box[1]-35),min(im.width,box[2]+35),min(im.height,box[3]+35))).save(out/('source_'+str(len(rows))+'.png'))
- result=dict(status='CENSUS_ONLY',HTTP=0,pages=1651,candidates=len(rows),accepted=sum(r['trace']['applied'] for r in rows),rows=rows,bindings=bindings,wall_seconds=time.monotonic()-start,GT_hidden=True,network_disabled=True)
+ result=dict(status='CENSUS_ONLY',HTTP=0,pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),candidates=len(rows),accepted=sum(r['trace']['applied'] for r in rows),rows=rows,bindings=bindings,wall_seconds=time.monotonic()-start,GT_hidden=True,network_disabled=True)
  (out/'census.json').write_text(json.dumps(result,ensure_ascii=False,indent=2));print({k:v for k,v in result.items() if k not in ['rows','bindings']})
 if __name__=='__main__':main()

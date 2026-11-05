@@ -12,8 +12,8 @@ RUNNER='scripts/replay_phase2_repeated_text_lines_v3.py'
 def verify_lines(folder,source,pages):
     began=time.monotonic();folder,source,pages=map(Path,[folder,source,pages]);receipt=load(folder/'receipt.json')
     assert Path(receipt['inputs'])==source and Path(receipt['manifest'])==pages and sha(pages)==receipt['manifest_sha256']
-    assert receipt['pages']==1651 and receipt['new_HTTP']==0 and receipt['GT_hidden'] and receipt['network_isolated']
-    verify_hashes(receipt['source_hashes']);verify_hashes(receipt['bindings']);manifest=load(pages);assert len(manifest)==1651
+    assert receipt['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['new_HTTP']==0 and receipt['GT_hidden'] and receipt['network_isolated']
+    verify_hashes(receipt['source_hashes']);verify_hashes(receipt['bindings']);manifest=load(pages);assert len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     selected=[];changed=[]
     for page in manifest:
         rp=source/'raw'/(page['id']+'.json');mp=source/'markdown'/(page['id']+'.md');rb,md=rp.read_bytes(),mp.read_bytes();raw=json.loads(rb);groups=collections.defaultdict(list);im=None
@@ -47,7 +47,7 @@ def verify_lines(folder,source,pages):
         if (rb,md)!=(nr,nm):changed.append(page['id'])
         if im is not None:im.close()
     assert changed==receipt['changed_pages'] and len(selected)==sum(r['applied'] for r in receipt['records'])
-    assert all(len(list((folder/'predictions'/sub).iterdir()))==1651 for sub in ['raw','markdown'])
+    assert all(len(list((folder/'predictions'/sub).iterdir()))==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) for sub in ['raw','markdown'])
     return dict(HTTP=0,selected_owners=len(selected),changed_pages=changed,replay_seconds=receipt['seconds'],verification_seconds=time.monotonic()-began)
 
 if __name__=='__main__':

@@ -5,7 +5,7 @@ R=Path(__file__).resolve().parents[2];sys.path.insert(0,str(R/'code/experimenter
 def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('--inputs',required=True);p.add_argument('--pages',required=True);p.add_argument('--out',required=True);p.add_argument('--gpu',choices=['0','1','3'],required=True);p.add_argument('--budget',type=int,default=8);p.add_argument('--final-validation-admission');p.add_argument('--final-validation-sha256');p.add_argument('--check-time-only',action='store_true');a=p.parse_args();assert 0<=a.budget<=8
- base=Path(a.inputs).resolve();O=Path(a.out).resolve();assert O.parent==R/'runs';imgs={p.stem:p for p in Path(a.pages).iterdir() if p.is_file()};files=sorted((base/'raw').glob('*.json'));assert len(files)==1651
+ base=Path(a.inputs).resolve();O=Path(a.out).resolve();assert O.parent==R/'runs';imgs={p.stem:p for p in Path(a.pages).iterdir() if p.is_file()};files=sorted((base/'raw').glob('*.json'));assert len(files)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  fingerprints=[(p.name,sha(p),sha(base/'markdown'/(p.stem+'.md')),sha(imgs[p.stem])) for p in files];binding=dict(kind='brace_current_input',input_tree_sha256=hashlib.sha256(json.dumps(fingerprints).encode()).hexdigest(),inputs=str(base),pages=str(Path(a.pages).resolve()),out=str(O),gpu=a.gpu,budget=a.budget)
  from phase2_final_time_gate_v1 import deadline
  end=deadline(R,__file__,binding,a.final_validation_admission,a.final_validation_sha256)

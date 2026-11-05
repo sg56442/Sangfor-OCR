@@ -6,7 +6,7 @@ sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
 ENTRIES=['skew_runtime_0146_v2.py','skew_transport_0146_v2.py','skew_timegate_0146_v2.py','skew_census_0146_v3.py','skew_prepare_0146_v3.py','skew_group_0146_v1.py','skew_select_0146_v1.py','skew_compose_0146_v2.py','phase2_final_time_gate_v1.py']
 def source_hashes(root):return {str(Path(root)/'code/experimenter'/p):sha(Path(root)/'code/experimenter'/p) for p in ENTRIES}
 def input_hash(inputs,pages):
- inputs=Path(inputs);pages=Path(pages);images={p.stem:p for p in pages.iterdir() if p.is_file()};fs=sorted((inputs/'raw').glob('*.json'));assert len(fs)==1651
+ inputs=Path(inputs);pages=Path(pages);images={p.stem:p for p in pages.iterdir() if p.is_file()};fs=sorted((inputs/'raw').glob('*.json'));assert len(fs)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  return hashlib.sha256(json.dumps([(p.name,sha(p),sha(inputs/'markdown'/(p.stem+'.md')),sha(images[p.stem])) for p in fs]).encode()).hexdigest()
 def check(root,cfg,verify_input=True,now=None):
  root=Path(root);load=lambda p:json.loads(Path(p).read_text());phase=load(root/'control/phase2_plan.json');contract=load(root/'control/campaign_contract.json');final=load(root/'control/final_validation_plan.json');b=cfg['binding'];now=now or datetime.datetime.now(datetime.timezone.utc);hashes=source_hashes(root);permit=None

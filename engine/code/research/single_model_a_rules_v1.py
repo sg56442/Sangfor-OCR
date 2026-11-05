@@ -39,7 +39,7 @@ def apply(image,raw):
 def main():
  p=argparse.ArgumentParser();p.add_argument('--native',required=True);p.add_argument('--pages',required=True);p.add_argument('--out',required=True);a=p.parse_args()
  sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest();native=Path(a.native).resolve();pages=Path(a.pages).resolve();out=Path(a.out).resolve();audit=json.loads((ROOT/'reports/rsi_single_model_native_inputs_v1.json').read_text());matches=[x for x in audit['runs'].values() if (ROOT/x['native']).resolve()==native];assert len(matches)==1
- rec=native/'predictions/worker_receipt.json';assert sha(rec)==matches[0]['receipt_sha256'];assert sha(pages)==audit['pages_sha256'];manifest=json.loads(pages.read_text());assert len(manifest)==1651
+ rec=native/'predictions/worker_receipt.json';assert sha(rec)==matches[0]['receipt_sha256'];assert sha(pages)==audit['pages_sha256'];manifest=json.loads(pages.read_text());assert len(manifest)==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
  assert out.is_relative_to(ROOT) and not out.exists();out.mkdir(parents=True)
  for sub in ['predictions/raw','predictions/markdown','provenance']:(out/sub).mkdir(parents=True)
  start=time.time();changed=[]
@@ -50,5 +50,5 @@ def main():
   if result!=raw or md!=mp.read_text():changed.append(name)
   prov=dict(native_raw_sha256=sha(rp),native_markdown_sha256=sha(mp),candidate_raw_sha256=sha(dest),candidate_markdown_sha256=sha(dm),image_sha256=sha(row['image']),rules=trace)
   (out/'provenance'/rp.name).write_text(json.dumps(prov,ensure_ascii=False,indent=2))
- (out/'composition_receipt.json').write_text(json.dumps(dict(status='COMPLETE',track='A',native=str(native),pages=1651,changed_pages=changed,model_calls=0,DB_calls=0,runtime_GT=False,seconds=time.time()-start,scope='new pure rule composition; score unmeasured'),indent=2))
+ (out/'composition_receipt.json').write_text(json.dumps(dict(status='COMPLETE',track='A',native=str(native),pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))),changed_pages=changed,model_calls=0,DB_calls=0,runtime_GT=False,seconds=time.time()-start,scope='new pure rule composition; score unmeasured'),indent=2))
 if __name__=='__main__':main()

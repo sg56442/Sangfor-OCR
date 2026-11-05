@@ -53,13 +53,13 @@ def verify_sizing(folder, predictions):
     folder, predictions = Path(folder), Path(predictions)
     receipt = load(folder/'receipt.json')
     assert receipt['status'] == 'COMPLETE_DIAGNOSTIC_UNADOPTED'
-    assert receipt['pages'] == 1651 and receipt['new_model_calls'] == receipt['auxiliary_observations'] == 0
+    assert receipt['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['new_model_calls'] == receipt['auxiliary_observations'] == 0
     assert receipt['known_GT_hidden'] and receipt['network_isolated'] and not receipt['runtime_GT']
     assert Path(receipt['source']).resolve() == predictions.resolve()
     verify_hashes(receipt['source_hashes'])
     records = receipt['records']
     ids = {p.stem for p in (predictions/'raw').glob('*.json')}
-    assert len(records) == len(ids) == 1651
+    assert len(records) == len(ids) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     assert {r['page_evidence_only'] for r in records} == ids
     for sub, suffix in [('raw', 'json'), ('markdown', 'md')]:
         assert {p.stem for p in (folder/'predictions'/sub).glob('*.'+suffix)} == ids
@@ -81,7 +81,7 @@ def verify_fragment(folder, predictions, native_predictions, native_http, pages,
     assert actual['source_hashes'] == frozen['fragment_source_hashes']
     verify_hashes(actual['source_hashes'])
     outputs = load(folder/'output_hashes.json')
-    assert len(outputs) == 3302
+    assert len(outputs) == 2 * len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for name, digest in outputs.items():
         assert sha(folder/name) == digest
     wrapper = load(folder.parent/(folder.name+'.wrapper_receipt.json'))

@@ -1,4 +1,4 @@
-# Sangfor-OCR processing engine (CPU only). The model itself is served by vLLM 0.8.5.
+# Sangfor-OCR processing image (CPU only, unprivileged). The model itself is served by vLLM 0.8.5.
 FROM ubuntu:24.04
 ARG APT_MIRROR=""
 ARG PIP_INDEX_URL="https://pypi.org/simple"
@@ -15,23 +15,20 @@ RUN if [ -n "$APT_MIRROR" ]; then sed -i "s#http://archive.ubuntu.com/ubuntu/#${
       texlive-fonts-recommended=2023.20240207-1 \
  && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv /opt/p2t10/venv
-COPY requirements-engine.txt /tmp/requirements-engine.txt
-RUN /opt/p2t10/venv/bin/pip install --upgrade pip \
- && (/opt/p2t10/venv/bin/pip install torch==2.11.0 --index-url "$TORCH_INDEX_URL" \
-     || /opt/p2t10/venv/bin/pip install torch==2.11.0) \
+COPY requirements-engine.txt requirements-engine.lock /tmp/
+RUN /opt/p2t10/venv/bin/pip install pip==26.2.2 \
+ && (/opt/p2t10/venv/bin/pip install -c /tmp/requirements-engine.lock torch==2.11.0 --index-url "$TORCH_INDEX_URL" \
+     || /opt/p2t10/venv/bin/pip install -c /tmp/requirements-engine.lock torch==2.11.0) \
  && /opt/p2t10/venv/bin/pip install --no-deps mineru-vl-utils==1.2.1 \
- && grep -v "^mineru-vl-utils" /tmp/requirements-engine.txt | /opt/p2t10/venv/bin/pip install -r /dev/stdin
-# Docker CLI only (client binary, v29.1.3): the frozen recipe runs its processor-token checks inside the
-# model service container (docker exec). The daemon socket is
-# mounted at run time. A prebuilt client may be placed in docker-cli/docker; otherwise it is downloaded.
-ARG DOCKER_CLI_URL="https://download.docker.com/linux/static/stable/x86_64/docker-29.1.3.tgz"
-COPY docker-cli/ /tmp/docker-cli/
-RUN if [ -x /tmp/docker-cli/docker ]; then install -m 755 /tmp/docker-cli/docker /usr/local/bin/docker; \
-    else python3 -c "import io,sys,tarfile,urllib.request; tarfile.open(fileobj=io.BytesIO(urllib.request.urlopen(sys.argv[1]).read())).extract('docker/docker','/tmp')" "$DOCKER_CLI_URL" \
-         && install -m 755 /tmp/docker/docker /usr/local/bin/docker; fi \
- && rm -rf /tmp/docker-cli /tmp/docker && docker --version
-COPY unshare mount /opt/p2t10/shim/
-RUN chmod 755 /opt/p2t10/shim/unshare /opt/p2t10/shim/mount \
+ && grep -v "^mineru-vl-utils" /tmp/requirements-engine.txt | /opt/p2t10/venv/bin/pip install -c /tmp/requirements-engine.lock -r /dev/stdin
+# Image-processor environment: the transformers / torch / torchvision / pillow / numpy versions of the
+# vllm/vllm-openai:v0.8.5 server image. The pipeline's processor replays run here on CPU (the "docker"
+# stand-in maps "docker exec SERVICE python3 ..." to this interpreter), so no Docker socket is needed.
+COPY requirements-processor.txt /tmp/requirements-processor.txt
+RUN python3 -m venv /opt/proc && /opt/proc/bin/pip install pip==26.2.2 \
+ && /opt/proc/bin/pip install -r /tmp/requirements-processor.txt && /opt/proc/bin/pip check
+COPY docker unshare mount /opt/p2t10/shim/
+RUN chmod 755 /opt/p2t10/shim/docker /opt/p2t10/shim/unshare /opt/p2t10/shim/mount \
  && mkdir -p /opt/p2t10/hidden \
  && touch /opt/p2t10/hidden/OmniDocBench.json /opt/p2t10/hidden/source_validation_v1_references.jsonl \
           /opt/p2t10/hidden/source_validation_v2_references.jsonl \

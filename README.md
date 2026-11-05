@@ -3,8 +3,8 @@
 **Sangfor-OCR** 是由 MinerU2.5-Pro-2605-1.2B 训练得到的 1.2B 文档解析视觉语言模型，以模型身份参评 OmniDocBench v1.6。
 推理全程只使用 Sangfor-OCR 本身，不调用其他 OCR、版面或语言模型。
 
-本仓库只提供推理接口：输入 OmniDocBench v1.6 的 1651 张页面图像，每页输出一个与图像同名的 Markdown 文件；
-评分使用官方仓库 `opendatalab/OmniDocBench`（提交 `f133a71`）。
+本仓库只提供推理接口：输入任意页面图像目录（例如 OmniDocBench v1.6 的 1651 张页面图像），每页输出一个与图像同名的
+Markdown 文件；OmniDocBench 评分使用官方仓库 `opendatalab/OmniDocBench`（提交 `f133a71`）。
 
 ## 结果
 
@@ -59,15 +59,15 @@ Sangfor-OCR 以 MinerU2.5-Pro-2605-1.2B 为起点，在 RSI（递归自我改进
 
 推理时权重冻结，全程只使用 Sangfor-OCR：先按 MinerU 原生两阶段流程（版面检测 → 区块识别）贪心解码，
 再进行确定性后处理，并对少量高风险区域用同一模型选择性补读。补读结果须通过一致性校验才会采用，
-额外请求约为原生请求的 2.8%，并设有总量上限。
+额外请求约为原生请求的 2.8%，并设有总量上限。各步骤见 [`docs/PIPELINE.md`](docs/PIPELINE.md)。
 
 ## 快速开始
 
 环境要求：
-- Linux x86_64，Docker Engine ≥ 25；
+- Linux x86_64，Docker Engine ≥ 25，可在容器中使用 GPU（NVIDIA Container Toolkit，或见下文 `--gpu-access device`）；
 - 1 张 GPU（实测 80 GB H100）；
 - 16 核以上 CPU、64 GB 以上内存；
-- 宿主机 Python ≥ 3.8。
+- 宿主机 Python ≥ 3.8（只用标准库）。
 
 ```bash
 # 0. 权重：从 ModelScope 下载，权重位于 weights/ 子目录
@@ -75,12 +75,13 @@ pip install modelscope
 modelscope download --model zzxxhh0908/Sangfor-OCR --local_dir ./Sangfor-OCR-model
 sha256sum ./Sangfor-OCR-model/weights/model.safetensors   # 应为 01dcb5addfa1d6133fd0930e79fa2484817cb0228af21cb4917fa73d04fa3147
 
-# 1. 镜像：推理服务 + 处理引擎
+# 1. 镜像：推理服务（官方 vLLM 镜像）+ 处理镜像（CPU，无需特权）
 docker pull vllm/vllm-openai:v0.8.5
-docker build -f docker/Dockerfile.engine -t sangfor-ocr-engine:1.0 docker/
+docker build -f docker/Dockerfile.engine -t sangfor-ocr-engine:2.0 docker/
 
-# 2. 推理：1651 页，单卡 H100 约 80 分钟
-python3 infer.py --images /path/OmniDocBench/images --model ./Sangfor-OCR-model/weights --out ./predictions --gpu 0 --verify-images
+# 2. 推理：任意页面图像目录（.png/.jpg/.jpeg）；OmniDocBench 1651 页单卡 H100 约 80–100 分钟
+python3 infer.py --images /path/OmniDocBench/images --model ./Sangfor-OCR-model/weights --out ./predictions --gpu 0
+#   可选 --verify-omnidocbench：校验输入目录恰为 OmniDocBench v1.6 的 1651 张原始图像
 
 # 3. 官方评测
 git clone https://github.com/opendatalab/OmniDocBench && git -C OmniDocBench checkout f133a71e9e91c3621c7ce8994200a7b394a06eb3
@@ -90,17 +91,19 @@ QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
 #   去掉两个环境变量即为官方默认时限
 ```
 
-`predictions/markdown/` 即为 1651 份预测。
+`predictions/markdown/` 中每张输入图像对应一份 Markdown 预测。
 
 关于运行环境：
 - `--model` 指向 `weights/` 目录，请勿在其中增删文件：引擎会校验权重哈希与目录内的配置文件。
-- 引擎容器需要 `CAP_SYS_ADMIN` 和 Docker socket，`infer.py` 会自动添加。
+- 处理容器以普通权限运行，不需要 `CAP_SYS_ADMIN`，也不挂载 Docker socket；它只通过 HTTP 访问模型服务。
+- 构建处理镜像时，`PIP_INDEX_URL`、`APT_MIRROR` 可通过 `--build-arg` 指定镜像源。
 - 无法使用 NVIDIA Container Toolkit 的主机，可加 `--gpu-access device`，把 GPU 设备直接透传给服务容器。
 
 ## 可复现性
 
-- **环境锁定**：推理服务（vLLM 0.8.5）与处理引擎（Ubuntu 24.04、Python 3.12、TeX Live 2023 及逐个锁定的依赖）都按版本固定；
-  引擎运行时会校验全部代码与依赖的哈希。
+- **环境锁定**：推理服务（vLLM 0.8.5）与处理镜像（Ubuntu 24.04、Python 3.12、TeX Live 2023，Python 依赖按
+  `docker/requirements-engine.lock` 与 `docker/requirements-processor.txt` 逐个锁定）都按版本固定；
+  运行时会校验全部代码与依赖的哈希。每次运行开始时，`tools/refreeze.py` 把页面清单和本机处理镜像的库文件哈希更新到记录中。
 - **处理确定**：给定相同的原生输出与模型响应，处理阶段的输出逐字节一致。
 - **推理波动**：vLLM 批处理与 MinerU 表格内嵌图片的随机占位令牌会带来少量推理波动。两次独立完整运行的 Overall 相差 0.001
   （默认时限下分别为 97.155、97.154）。
@@ -108,13 +111,13 @@ QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
 
 ## 说明
 
-- **只支持整批运行。** 推理流程按 OmniDocBench v1.6 全集 1651 页整批运行：冻结方案会校验输入批次是否完整，
-  补读预算也按整批设定总量上限。这些都是批次级的检查，不针对任何具体页面。
+- **任意输入。** 输入可以是任意页面图像目录，页面清单在每次运行时根据输入目录生成。补读预算是每次运行的总量上限；
+  在 OmniDocBench 1651 页上，各类补读均未达到上限。
 - **规则的研发方式。** 推理阶段的后处理与补读规则，是基于 bad case 分析提出的通用性处理规则，
   只依据页面图像与模型输出做判断，不针对任何具体页面。
 - **合规性。** 推理阶段不读取标注，也不按页面身份处理：
   - 引擎镜像不含任何标注。原方案引用的 3 个标注路径在镜像内都是空占位文件，仅用于断言其为空或将其屏蔽。
-  - `engine/` 的代码与数据中没有页面名称、基准图像哈希或来源标签。唯一含页面名称的是输入清单，只用于枚举待处理的图像。
+  - `engine/` 的代码与数据中没有页面名称、基准图像哈希或来源标签。输入清单在运行时根据输入目录生成，只用于枚举待处理的图像。
   - 规则的判断依据是页面图像与模型输出，不使用页面名称、来源或标注。
   - `engine/` 中保留了几份研究期的评分脚本，例如 `code/runtime/score_frozen.py`。冻结方案会逐个校验依赖文件的哈希，
     所以它们必须原样存在，但推理流程从不执行它们；评分只由官方仓库完成（`eval/`）。
@@ -122,6 +125,16 @@ QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
   - 以上各项可用 `python3 tools/audit_compliance.py . <运行目录>/engine` 复查，本次提交的检查结果见
     `results/compliance_audit.json`。
 - **命名。** `engine/` 内的容器路径与文件名沿用研发代号 P2T10。
+
+## 版本说明
+
+- **v2**（当前）：
+  - 支持任意页面图像目录输入（原版本只接受 OmniDocBench v1.6 的 1651 页整批输入）；
+  - 处理容器无需特权、不挂载 Docker socket；处理镜像的 Python 依赖全部锁定版本；
+  - `inline_display` 规则收紧触发条件：标签须以大写字母开头，公式之间与末尾的文字不得含句子边界；
+  - 以上改动不改变 OmniDocBench 1651 页的输出：在相同原生输出与模型响应下，v2 的预测与 `results/` 中的提交预测逐字节一致。
+  - v2 独立完整推理一次，官方评测 Overall 为 97.156（默认时限）/ 97.198（匹配时限 2400 秒），见 `results/v2_verification.json`。
+- **v1**：提交 OmniDocBench 的版本，预测与评测输出见 `results/`。
 
 ## 许可证
 
@@ -136,10 +149,12 @@ Sangfor-OCR 由 MinerU2.5-Pro-2605-1.2B（OpenDataLab，Apache-2.0）训练得�
 ```
 infer.py                   推理入口
 engine/                    推理流水线
-docker/                    处理引擎镜像定义
+docs/PIPELINE.md           流程各步骤说明
+docker/                    处理镜像定义与依赖锁定
 eval/run_official_eval.sh  官方评测脚本
 configs/                   镜像版本、OmniDocBench v1.6 图像哈希
 results/                   提交预测、官方评测输出、推理与验证记录
+tools/refreeze.py          运行时更新哈希记录（infer.py 自动调用）
 tools/audit_compliance.py  合规检查（推理不需要）
 LICENSE, NOTICE            许可证与署名
 ```

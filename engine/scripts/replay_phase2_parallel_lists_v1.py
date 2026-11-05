@@ -41,7 +41,7 @@ def main():
     assert not out.exists()
     manifest = json.loads(pages.read_text())
     ids = {p['id'] for p in manifest}
-    assert len(ids) == len(manifest) == 1651
+    assert len(ids) == len(manifest) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     for sub, ext in [('raw','.json'), ('markdown','.md')]:
         assert {p.stem for p in (source/'predictions'/sub).glob('*'+ext)} == ids
         (out/'predictions'/sub).mkdir(parents=True)
@@ -69,7 +69,7 @@ def main():
                             input_raw_sha256=sha(rp), input_markdown_sha256=sha(mp),
                             output_raw_sha256=sha(ro), output_markdown_sha256=sha(mo)))
     receipt = dict(status='COMPLETE_CANDIDATE_NOT_SCORED', source=str(source),
-                   pages=1651, changed_pages=sum(bool(r['changes']) for r in records),
+                   pages=len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))), changed_pages=sum(bool(r['changes']) for r in records),
                    changed_groups=sum(len(c['groups']) for r in records for c in r['changes']),
                    new_HTTP=0, runtime_GT=False, GT_hidden=True, network_isolated=True,
                    character_recovery=False, wall_seconds=time.monotonic()-start, records=records,

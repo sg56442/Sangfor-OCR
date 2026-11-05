@@ -21,14 +21,14 @@ def verify_repeated(folder,source,pages,*,frozen=None):
     receipt = load(folder/'receipt.json')
     assert Path(receipt['inputs'])==source and Path(receipt['manifest'])==pages
     assert receipt['manifest_sha256']==sha(pages)
-    assert receipt['pages']==1651 and receipt['HTTP']==0
+    assert receipt['pages']==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json'))) and receipt['HTTP']==0
     assert receipt['GT_hidden'] and receipt['network_disabled']
     dependencies = load(folder/'dependencies.json')
     verify_hashes(dependencies)
     if frozen is not None:
         assert all(frozen['source_hashes'].get(p)==h for p,h in dependencies.items())
     manifest = load(pages)
-    assert len(manifest)==len({p['id'] for p in manifest})==1651
+    assert len(manifest)==len({p['id'] for p in manifest})==len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     bindings = load(folder/'input_binding.json')
     expected_bindings,expected_records = {},[]
     changed_pages,changed_owners,total_tables = [],0,0

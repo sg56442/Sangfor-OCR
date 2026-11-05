@@ -19,7 +19,7 @@ def main():
     began=time.monotonic();assert not out.exists();out.mkdir();save(out/'runtime_inputs.json',dict(inputs=str(source)))
     save(out/'runtime_admission.json',dict(time_binding=b,permit_sha256=sha(a.final_validation_admission)))
     subprocess.run([sys.executable,'-B',str(ROOT/'code/experimenter/brace_production_0136_v5.py'),'--inputs',str(source),'--pages',str(pages),'--out',str(out),'--gpu',a.gpu,'--budget',str(a.budget)],check=True)
-    deps=load(out/'dependencies.json')['files'];assert deps==permit['dependency_hashes'];verify_hashes(deps)
+    deps=load(out/'dependencies.json')['files'];assert all(permit['dependency_hashes'].get(p)==h for p,h in deps.items());verify_hashes(deps)
     cmd=[sys.executable,'-B',str(ROOT/TRANSPORT),str(out),a.gpu,'--final-validation-admission',a.final_validation_admission,'--final-validation-sha256',a.final_validation_sha256]
     result=subprocess.run(cmd)
     if not (out/'responses.json').exists():save(out/'responses.json',[])

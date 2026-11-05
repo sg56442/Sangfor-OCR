@@ -58,7 +58,7 @@ def materialize_mixed(folder, destination):
         target = destination/'predictions'/sub
         target.mkdir(parents=True)
         files = list((folder/'candidate'/sub).glob('*'+ext))
-        assert len(files) == 1651
+        assert len(files) == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
         for p in files:
             assert not p.is_symlink()
             os.link(p, target/p.name)
@@ -84,7 +84,7 @@ def verify_mixed(folder, source, pages, gpu, budget=16, plan=None, frozen=None, 
     current = scan(source, pages)
     census = load(folder/'census.json')
     assert {k:v for k,v in census.items() if k!='CPU_scan_seconds'} == current
-    assert current['pages'] == 1651
+    assert current['pages'] == len(__import__('json').load(open('/opt/p2t10/engine/code/runtime/runs/native_full1651_gpu5_v2/pages.json')))
     admission = binding(source,pages,folder,budget,str(gpu),'B')
     assert load(folder/'admission_binding.json') == admission
     if plan is not None:
