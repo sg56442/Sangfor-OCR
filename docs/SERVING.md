@@ -23,8 +23,11 @@ python3 infer.py --images /path/OmniDocBench/images --model ./Sangfor-OCR-model/
 
 - 处理容器通过 `host.docker.internal` 访问宿主机上的服务；服务在其他机器上时，使用该机器的地址。
 - `--model` 仍需指向权重目录：处理容器用它核对权重哈希与处理器配置。
-- 无法使用 NVIDIA Container Toolkit 的主机，可用环境变量 `GPU_ARGS` 改写 GPU 参数，例如：
-  `GPU_ARGS="--runtime=runc -e NVIDIA_VISIBLE_DEVICES=void --device /dev/nvidia0 --device /dev/nvidiactl --device /dev/nvidia-uvm --device /dev/nvidia-uvm-tools"`。
+- 无法使用 NVIDIA Container Toolkit 的主机，可用环境变量 `GPU_ARGS` 改写 GPU 参数，并用 `DOCKER_EXTRA` 挂入与宿主机内核驱动同版本的驱动用户态库
+  （`libcuda.so.1`、`libnvidia-ml.so.1`、`libnvidia-ptxjitcompiler.so.1`，版本见 `/proc/driver/nvidia/version`），例如：
+  `GPU_ARGS="--runtime=runc -e NVIDIA_VISIBLE_DEVICES=void --device /dev/nvidia0 --device /dev/nvidiactl --device /dev/nvidia-uvm --device /dev/nvidia-uvm-tools"`
+  `DOCKER_EXTRA="-v /path/driver-libs:/driver:ro -e LD_LIBRARY_PATH=/driver:/usr/local/cuda/lib64"`。
+  缺少驱动库时 vLLM 会报 `Failed to infer device type`。`infer.py` 自行启动服务时同理，见 README 中 `--gpu-access device` 的说明。
 
 ## 自行启动服务时的必需设置
 

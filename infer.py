@@ -54,6 +54,43 @@ def docker_rm(name):
     subprocess.run(["docker", "rm", "-f", name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def service_running(name):
+    r = subprocess.run(["docker", "inspect", "-f", "{{.State.Running}}", name],
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True)
+    return r.stdout.strip() == "true"
+
+
+def run_watched(jobs):
+    """Wait for processing containers, given as (cmd, container name, service, log file or None).
+
+    The model services are checked every 10 s: if one exits (e.g. vLLM cannot start), its processing
+    containers are stopped and the run fails with the end of the service log instead of waiting forever."""
+    procs = []
+    for cmd, name, service, log in jobs:
+        print("+", " ".join(map(str, cmd)), flush=True)
+        procs.append((subprocess.Popen(list(map(str, cmd)), stdout=log,
+                                       stderr=subprocess.STDOUT if log else None), name, service))
+    try:
+        while any(p.poll() is None for p, _, _ in procs):
+            time.sleep(10)
+            dead = {s.name for _, _, s in procs if s.started and not service_running(s.name)}
+            if dead:
+                for p, name, s in procs:
+                    if s.name in dead and p.poll() is None:
+                        docker_rm(name)
+                for name in sorted(dead):
+                    print(f"model service {name} exited; last lines of its log:", file=sys.stderr, flush=True)
+                    subprocess.run(["docker", "logs", "--tail", "30", name])
+                raise SystemExit(f"model service {', '.join(sorted(dead))} exited during the run")
+    finally:
+        for p, name, _ in procs:
+            if p.poll() is None:
+                docker_rm(name)
+                p.kill()
+            p.wait()
+    return [p.returncode for p, _, _ in procs]
+
+
 def memory_utilization(value, gpu):
     """vLLM 0.8.5 counts memory already used on the GPU by other processes against
     --gpu-memory-utilization. "auto:<MiB>" converts a target for this service into a fraction,
@@ -139,9 +176,9 @@ class Service:
         return ["--add-host", "host.docker.internal:host-gateway"], wrapped
 
 
-def processing(args, service, engine, model, images, extra_mounts, command):
+def processing(args, service, name, engine, model, images, extra_mounts, command):
     network, command = service.container_args(command)
-    return ["docker", "run", "--rm", *network, "-v", f"{engine}:/opt/p2t10/engine",
+    return ["docker", "run", "--rm", "--name", name, *network, "-v", f"{engine}:/opt/p2t10/engine",
             "-v", f"{model}:/opt/p2t10/model:ro", "-v", f"{images}:/opt/p2t10/images:ro",
             "-v", f"{REPO / 'tools'}:/opt/p2t10/tools:ro", *extra_mounts, args.engine_image, *command]
 
@@ -152,27 +189,23 @@ def sharded_native(args, services, pages, engine, model, images, workroot):
     size = -(-len(pages) // k)
     shards = [pages[i * size:(i + 1) * size] for i in range(k)]
     shards = [s for s in shards if s]
-    procs = []
+    jobs = []
     try:
         for i, (service, shard) in enumerate(zip(services, shards)):
             shard_engine = workroot / f"shard{i}" / "engine"
             shutil.copytree(engine, shard_engine, symlinks=True)
             (shard_engine / "shard_pages.json").write_bytes(manifest_bytes(shard))
             service.start(shard_engine, model)
-            cmd = processing(args, service, shard_engine, model, images, [], [
+            name = f"{workroot.name}-shard{i}"
+            cmd = processing(args, service, name, shard_engine, model, images, [], [
                 "python", "-B", "/opt/p2t10/engine/code/runtime/run_native.py",
                 "--pages", "/opt/p2t10/engine/shard_pages.json",
                 "--out", "/opt/p2t10/engine/runs/native_shard", "--port", str(SERVICE_PORT), "--audit"])
-            log = (workroot / f"shard{i}.log").open("w")
-            print("+", " ".join(map(str, cmd)), flush=True)
-            procs.append((subprocess.Popen(list(map(str, cmd)), stdout=log, stderr=subprocess.STDOUT), i))
-        failed = [i for p, i in procs if p.wait() != 0]
+            jobs.append((cmd, name, service, (workroot / f"shard{i}.log").open("w")))
+        failed = [i for i, rc in enumerate(run_watched(jobs)) if rc != 0]
         if failed:
             raise SystemExit(f"native shards {failed} failed, see {workroot}/shard<i>.log")
     finally:
-        for p, _ in procs:
-            if p.poll() is None:
-                p.kill()
         for service in services:
             service.stop()
     merged = workroot / "native_merged"
@@ -195,7 +228,8 @@ def main():
                              'other processes (e.g. auto:30000)')
     parser.add_argument("--gpu-access", choices=["toolkit", "device"], default="toolkit",
                         help="toolkit: docker --gpus (NVIDIA Container Toolkit); device: pass /dev/nvidia* "
-                             "through directly, for hosts where the toolkit cannot be used")
+                             "through directly, for hosts where the toolkit cannot be used (also mount the "
+                             "host driver libraries with --docker-arg, see README)")
     parser.add_argument("--engine-image", default=ENGINE_IMAGE)
     parser.add_argument("--vllm-image", default=VLLM_IMAGE)
     parser.add_argument("--verify-omnidocbench", action="store_true",
@@ -249,7 +283,10 @@ def main():
         if native is not None:
             mounts += ["-v", f"{native}:/opt/p2t10/resume_native:ro"]
             command += ["--native-input", "/opt/p2t10/resume_native"]
-        run(processing(args, main_service, engine, model, images, mounts, command))
+        name = f"{run_id}-proc"
+        cmd = processing(args, main_service, name, engine, model, images, mounts, command)
+        if run_watched([(cmd, name, main_service, None)])[0] != 0:
+            raise SystemExit("processing failed, see the output above")
         summary = json.loads((out / "run_summary.json").read_text())
         print(json.dumps(dict(pages=len(pages), predictions=str(out / "markdown"), run_id=run_id,
                               workdir=str(workroot), native_shards=len(services) if not args.resume_native else 0,

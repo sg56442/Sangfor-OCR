@@ -100,6 +100,9 @@ QUICK_MATCH_TRUNCATED_TIMEOUT_SEC=2400 MATCH_TIMEOUT_SEC=2400 \
 - 处理容器以普通权限运行，不需要 `CAP_SYS_ADMIN`，也不挂载 Docker socket；它只通过 HTTP 访问模型服务。
 - 构建处理镜像时，`PIP_INDEX_URL`、`APT_MIRROR` 可通过 `--build-arg` 指定镜像源。
 - 无法使用 NVIDIA Container Toolkit 的主机，可加 `--gpu-access device`，把 GPU 设备直接透传给服务容器。
+  容器内没有 Toolkit 注入的驱动库，需同时用 `--docker-arg` 挂入与宿主机内核驱动同版本的驱动用户态库（`libcuda.so.1`、`libnvidia-ml.so.1`、`libnvidia-ptxjitcompiler.so.1`，版本见 `/proc/driver/nvidia/version`），例如：
+  `--gpu-access device --docker-arg=-v --docker-arg=/path/driver-libs:/driver:ro --docker-arg=-e --docker-arg=LD_LIBRARY_PATH=/driver:/usr/local/cuda/lib64`。
+  缺少驱动库时 vLLM 会报 `Failed to infer device type`，`infer.py` 随即报错退出。
 - 多卡运行、使用已有 vLLM 服务以及服务的必需设置，见 [`docs/SERVING.md`](docs/SERVING.md)。
 
 ## 复测核对
@@ -110,11 +113,11 @@ OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
 |---|---|
 | 评分前自检 | `RESULT: LaTeX-to-text conversion works`（未通过时评测脚本会停止并给出原因） |
 | 补读请求数（`run_summary.json` 的 `extra_requests`） | 约 1050–1110 |
-| Overall，官方默认时限 | 约 97.15（提交预测 97.1552） |
-| Overall，匹配时限 2400 秒 | 约 97.20（提交预测 97.1967） |
+| Overall，官方默认时限 | 约 97.13–97.16（提交预测 97.1552） |
+| Overall，匹配时限 2400 秒 | 约 97.17–97.20（提交预测 97.1967） |
 | 文本编辑距离逐页参照 | `results/official_eval/predictions_quick_match_text_block_per_page_edit.json`（提交预测，默认时限） |
 
-推理在不同 GPU 上存在少量数值波动，独立完整推理之间的 Overall 差异通常在 ±0.01 量级。
+推理存在少量数值波动：vLLM 的批处理组成随 GPU 数量、分片方式与并发而变，原生输出因此略有差异。v2 单卡独立完整推理为 97.156，双卡分片运行为 97.131（默认时限），复测 Overall 落在上表区间内即属正常。
 若文本编辑距离明显偏高（例如 0.043 左右），请先确认评测环境中 LaTeX → 文本转换已生效（见 `eval/check_latex_to_text.py`）。
 
 ## 可复现性
@@ -123,8 +126,9 @@ OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
   `docker/requirements-engine.lock` 与 `docker/requirements-processor.txt` 逐个锁定）都按版本固定；
   运行时会校验全部代码与依赖的哈希。每次运行开始时，`tools/refreeze.py` 把页面清单和本机处理镜像的库文件哈希更新到记录中。
 - **处理确定**：给定相同的原生输出与模型响应，处理阶段的输出逐字节一致。
-- **推理波动**：vLLM 批处理与 MinerU 表格内嵌图片的随机占位令牌会带来少量推理波动。两次独立完整运行的 Overall 相差 0.001
-  （默认时限下分别为 97.155、97.154）。
+- **服务监视**：推理期间 `infer.py` 每 10 秒检查一次模型服务容器；服务退出时立即停止处理容器、打印服务日志末尾并报错退出。
+- **推理波动**：vLLM 批处理与 MinerU 表格内嵌图片的随机占位令牌会带来少量推理波动。同一 GPU 上两次独立完整运行的 Overall 相差 0.001
+  （默认时限下分别为 97.155、97.154）；多卡分片会改变批处理组成，差异约 0.03（见“复测核对”）。
 - **复现材料**：`results/` 包含本次提交的预测、官方评测输出、推理记录与验证记录。
 
 ## 说明
@@ -151,6 +155,7 @@ OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
   - 处理容器无需特权、不挂载 Docker socket；处理镜像的 Python 依赖全部锁定版本；
   - `inline_display` 规则收紧触发条件：标签须以大写字母开头，公式之间与末尾的文字不得含句子边界；
   - 支持多卡（原生解析分片并行）与连接已有 vLLM 服务（`--gpu 0,1,…`、`--server-url`）；评测脚本在评分前自检 LaTeX → 文本转换；
+  - 模型服务异常退出（例如 vLLM 无法识别 GPU）时，`infer.py` 立即停止并给出服务日志，不再等待；
   - 以上改动不改变 OmniDocBench 1651 页的输出：在相同原生输出与模型响应下，v2 的预测与 `results/` 中的提交预测逐字节一致。
   - v2 独立完整推理一次，官方评测 Overall 为 97.156（默认时限）/ 97.198（匹配时限 2400 秒）；两个外部服务、原生解析分片运行一次为 97.131 / 97.172，见 `results/v2_verification.json`。
 - **v1**：提交 OmniDocBench 的版本，预测与评测输出见 `results/`。

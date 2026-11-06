@@ -37,6 +37,24 @@
       "pages": 40,
       "extra_requests": 17,
       "wall_minutes": 12.6
+    },
+    "fresh_clone_run": {
+      "description": "fresh git clone of github.com/sg56442/Sangfor-OCR (c810d67), weights as published on ModelScope, processing image pulled by its GHCR reference, single GPU",
+      "pages": 40,
+      "extra_requests": 17,
+      "wall_minutes": 8.1
+    },
+    "service_failure": {
+      "description": "model service that cannot start (GPU passed through without driver libraries): infer.py stops the processing container and exits with the service log",
+      "returncode": 1,
+      "seconds_to_exit": 28
+    },
+    "two_gpu_sharded_run_with_service_watch": {
+      "gpus": 2,
+      "native_shards": 2,
+      "pages": 40,
+      "extra_requests": 18,
+      "wall_minutes": 9.4
     }
   },
   "independent_gpu_run": {
