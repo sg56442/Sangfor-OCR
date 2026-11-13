@@ -18,7 +18,9 @@ try:
   try:row=dict(j,raw_answer=ans.text,content=process_content(client,{'type':'text' if j['task']=='[default]' else j['task'],'bbox':j['bbox'],'angle':0},ans.text))
   except AssertionError:
    import sys;print('SANGFOR_FALLBACK postprocess_block_mismatch',j.get('proposal'),j.get('kind'),file=sys.stderr,flush=True)
-   row=dict(j,raw_answer=ans.text,content=None,kind='fallback_unadopted_'+str(j.get('kind')),fallback='postprocess_block_mismatch')
+   from mineru_vl_utils.structs import ContentBlock as _CB
+   _r=client.helper.post_process([_CB(type='text' if j['task']=='[default]' else j['task'],bbox=j['bbox'],angle=0,content=ans.text,merge_prev=False)])
+   row=dict(j,raw_answer=ans.text,content='\n\n'.join(x.content for x in _r if x.content),fallback='postprocess_block_mismatch')
   results.append(row)
  (run/'recognition.json').write_text(json.dumps(results,ensure_ascii=False,indent=2));status='complete'
 except BaseException as e:status='failed';(run/'recognition_failure.json').write_text(json.dumps({'error':repr(e),'class':'RUN_FAILURE','raw_retained':True}));raise
