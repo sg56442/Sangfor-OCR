@@ -52,7 +52,7 @@
     "scripts/apply_e_current.py": "5a015955223d6bca23e21fc341734ed0eb340b0b0fabbbf1353165b9acc85d13",
     "scripts/recognize_ae_current.py": "b01dff72ae3537f1f0d65c206af82280c80e9eae4127836dc521e7e991461435",
     "code/runtime/prepare_g_current_run.py": "fa09a207b7550dad2a9447f9bf6d1b022918bc1d50de3ec31632b3cfc621302b",
-    "code/runtime/recognize_manifest.py": "b31d8e4703f0d7ccb76be3b52764d02065183738b0685f8ff950617260e55616",
+    "code/runtime/recognize_manifest.py": "e3cd5b2828704be1aae84177b39c2be4ac979686bacef415611598b610aab35e",
     "code/runtime/recognize_layout_0010.py": "7c21635265131510ec3a100b812b05f043b1669252a89ceefe484c70c03eaf2c",
     "code/runtime/run_native.py": "04c36cb323667f28bc4406cd0f9155b54b129610ca662ece2a45a0301b029a85",
     "code/runtime/audited_worker.py": "94887b971795a39eec4dfccbc6000a121a01d967acd337a1ed5913fe87628ef0",

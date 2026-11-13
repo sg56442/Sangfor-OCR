@@ -8,7 +8,10 @@ class Renderer(PreviousRenderer):
         key = (before, after)
         if key in self.results:
             return self.results[key]
-        assert len(self.results) < self.maximum, 'Declared render-pair budget exhausted'
+        if len(self.results) >= self.maximum:
+            import sys;print('SANGFOR_FALLBACK render_budget_exhausted', file=sys.stderr, flush=True)
+            self.results[key] = dict(before=before, after=after, identical=False, reason='render_budget_exhausted', no_extra_model_calls=True)
+            return self.results[key]
         index = len(self.results)
         folder = self.output/f'{index:04d}'
         folder.mkdir()

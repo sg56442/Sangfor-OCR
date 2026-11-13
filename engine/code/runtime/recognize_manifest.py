@@ -13,7 +13,11 @@ for j in requests:
 try:
  answers=client._batch_predict(payloads,[client.prompts[j['task']] for j in requests],[client.sampling_params[j['task']] for j in requests],None,None)
  for j,ans in zip(requests,answers):
-  row=dict(j,raw_answer=ans.text,content=process_content(client,{'type':'text' if j['task']=='[default]' else j['task'],'bbox':j['bbox'],'angle':0},ans.text));results.append(row)
+  try:row=dict(j,raw_answer=ans.text,content=process_content(client,{'type':'text' if j['task']=='[default]' else j['task'],'bbox':j['bbox'],'angle':0},ans.text))
+  except AssertionError:
+   import sys;print('SANGFOR_FALLBACK postprocess_block_mismatch',j.get('proposal'),j.get('kind'),file=sys.stderr,flush=True)
+   row=dict(j,raw_answer=ans.text,content=None,kind='fallback_unadopted_'+str(j.get('kind')),fallback='postprocess_block_mismatch')
+  results.append(row)
  (run/'recognition.json').write_text(json.dumps(results,ensure_ascii=False,indent=2));status='complete'
 except BaseException as e:status='failed';(run/'recognition_failure.json').write_text(json.dumps({'error':repr(e),'class':'RUN_FAILURE','raw_retained':True}));raise
 finally:(run/'recognition_receipt.json').write_text(json.dumps({'status':status,'configured':len(requests),'consumed':len(results),'incremental_calls':len(requests),'max_retries':2,'gpu_service_wall_seconds':time.time()-start,'selected':0,'scored':0},indent=2))

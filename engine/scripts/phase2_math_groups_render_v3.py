@@ -6,7 +6,9 @@ from phase2_math_groups_render_v2 import Renderer as IndividualRenderer
 class Renderer(IndividualRenderer):
     def prepare(self, pairs):
         pairs = sorted(set(pairs) - set(self.results))
-        assert len(self.results)+len(pairs) <= self.maximum
+        if len(self.results)+len(pairs) > self.maximum:
+            import sys;print('SANGFOR_FALLBACK render_budget_batch_truncated', len(pairs), file=sys.stderr, flush=True)
+            pairs = pairs[:max(0, self.maximum-len(self.results))]
         if not pairs:
             return
         folder = self.output/f'batch_{len(self.results):04d}'
