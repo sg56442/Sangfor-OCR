@@ -120,6 +120,36 @@ OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
 推理存在少量数值波动：vLLM 的批处理组成随 GPU 数量、分片方式与并发而变，原生输出因此略有差异。v2 单卡独立完整推理为 97.156，双卡分片运行为 97.131（默认时限），复测 Overall 落在上表区间内即属正常。
 若文本编辑距离明显偏高（例如 0.043 左右），请先确认评测环境中 LaTeX → 文本转换已生效（见 `eval/check_latex_to_text.py`）。
 
+## Real5-OmniDocBench
+
+[Real5-OmniDocBench](https://huggingface.co/datasets/PaddlePaddle/Real5-OmniDocBench) 是对 OmniDocBench v1.5 页面的真实重拍，
+包含扫描、弯曲、屏摄、光照、倾斜五种采集条件，每种 1355 张。评测按其约定使用 OmniDocBench v1_5 分支的评测代码与 v1.5 标注，
+Overall 为页面平均下的 [(1 − 文本编辑距离) × 100 + 公式 CDM + 表格 TEDS] / 3。三个版本来自同一次推理（v2.1，各部分实际使用的提交见 `results/real5/real5_results.json`）：
+
+| 场景 | 原生 | 规则后 | 完整流程 |
+|---|---:|---:|---:|
+| Scanning（扫描） | 93.010 | 93.318 | 93.574 |
+| Warping（弯曲） | 89.386 | 89.694 | 89.706 |
+| Screen-Photography（屏摄） | 92.821 | 93.109 | 93.204 |
+| Illumination（光照） | 92.452 | 92.781 | 92.799 |
+| Skew（倾斜） | 82.005 | 82.362 | 82.323 |
+| 五场景平均 | 89.935 | 90.253 | 90.321 |
+
+- 原生 = MinerU 两阶段解析的直接输出；规则后 = 原生 + 零调用确定性规则；完整流程 = 规则 + 同模型补读（本仓库的输出）。
+- 每个场景按文件名顺序分 3 部分（每部分约 450 页）分别推理，合并后评分；详细结果与兜底记录见 `results/real5/real5_results.json`。
+
+```bash
+# 数据：hf download PaddlePaddle/Real5-OmniDocBench --repo-type dataset --include "Real5-OmniDocBench-Scanning/*" --local-dir ./Real5
+#       hf download opendatalab/OmniDocBench OmniDocBench.json --repo-type dataset --revision v1_5 --local-dir ./OmniDocBench-v1.5
+python3 tools/split_images.py ./Real5/Real5-OmniDocBench-Scanning ./real5_parts/scanning 3
+for i in 1 2 3; do
+  python3 infer.py --images ./real5_parts/scanning_$i --model ./Sangfor-OCR-model/weights --out ./real5_out/scanning_$i --gpu 0
+done
+mkdir -p ./real5_pred/scanning && cp ./real5_out/scanning_*/markdown/*.md ./real5_pred/scanning/
+git clone -b v1_5 https://github.com/opendatalab/OmniDocBench OmniDocBench-v1_5
+bash eval/run_real5_eval.sh ./OmniDocBench-v1.5/OmniDocBench.json ./real5_pred/scanning ./real5_eval/scanning ./OmniDocBench-v1_5
+```
+
 ## 可复现性
 
 - **环境锁定**：推理服务（vLLM 0.8.5）与处理镜像（Ubuntu 24.04、Python 3.12、TeX Live 2023，Python 依赖按
@@ -134,9 +164,11 @@ OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
 ## 说明
 
 - **任意输入。** 输入可以是任意页面图像目录，页面清单在每次运行时根据输入目录生成。补读预算是每次运行的总量上限；
-  在 OmniDocBench 1651 页上，各类补读均未达到上限。
-- **规则的研发方式。** 推理阶段的后处理与补读规则，是基于 bad case 分析提出的通用性处理规则，
-  只依据页面图像与模型输出做判断，不针对任何具体页面。
+  在 OmniDocBench 1651 页上，各类补读均未达到上限。v2.1 起，超出单次运行上限的候选会被跳过，不再中止运行（见“版本说明”）。
+- **规则的研发方式。** 推理阶段的后处理与补读规则，按 OmniDocBench v1.6 bad case 的失分机制编写，例如表格漏行或合并、
+  目录式引导点、公式与标签粘连、双栏正文交错等；一条规则或补读策略是否保留，以该全集的官方评分为判据，
+  因此这 1651 页在后处理研发中同时充当了开发集。规则运行时只依据页面图像与当前模型输出做判断，不读取标注，也不识别具体页面。
+  其中基础表示规则包含按 OmniDocBench 输出格式要求所做的表示规范化（例如表格单元格内的分数写法），属于表示约定。
 - **合规性。** 推理阶段不读取标注，也不按页面身份处理：
   - 引擎镜像不含任何标注。原方案引用的 3 个标注路径在镜像内都是空占位文件，仅用于断言其为空或将其屏蔽。
   - `engine/` 的代码与数据中没有页面名称、基准图像哈希或来源标签。输入清单在运行时根据输入目录生成，只用于枚举待处理的图像。
@@ -150,7 +182,18 @@ OmniDocBench v1.6 全集 1651 页的参考值（官方 f133a71）：
 
 ## 版本说明
 
-- **v2**（当前）：
+- **v2.1**（当前）：在 v2 会中止整次运行的几类输入上改为兜底，处理镜像与模型不变。
+  - 公式分组渲染比较超过单次运行上限（512 组）时，超出部分不渲染、视为未证明等价，不做改写；
+  - 补读结果经后处理后块的数量或类型不符时，保留该请求，内容取后处理实际结果，是否采用仍由该步骤的一致性校验决定；
+  - 输入图像的元数据（如 EXIF）使 Pillow 按需加载冻结清单之外的解码插件时，接受该插件（仍校验文件哈希）；
+  - 数值列补读准备中，表格裁图检测不到文字行时跳过该候选；
+  - 有上限的补读步骤运行失败时，保留该步骤的输入继续后续流程。
+  - 每次兜底都在处理日志中写一行 `SANGFOR_FALLBACK`；补读步骤级的兜底还记入运行目录的 `pipeline.json`（`fallbacks` 字段）。
+  - 在 OmniDocBench v1.6 上不触发任何兜底：用同一份原生输出重跑，规则后输出 1651/1651 页与 v2 逐字节一致，
+    最终输出 1648/1651 页一致（其余 3 页的差异来自补读响应的运行间波动），见 `results/v21_verification.json`。
+  - 在 Real5-OmniDocBench 上，主要触发的是大括号公式补读一步：输入图像带元数据时，该步骤的运行时依赖校验不通过而被跳过；
+    各次触发记录见 `results/real5/real5_results.json`。
+- **v2**：
   - 支持任意页面图像目录输入（原版本只接受 OmniDocBench v1.6 的 1651 页整批输入）；
   - 处理容器无需特权、不挂载 Docker socket；处理镜像的 Python 依赖全部锁定版本；
   - `inline_display` 规则收紧触发条件：标签须以大写字母开头，公式之间与末尾的文字不得含句子边界；
@@ -178,12 +221,14 @@ docs/SERVING.md            模型服务、多卡与已有服务的用法
 scripts/serve_vllm.sh      启动模型服务（--server-url 用）
 docker/                    处理镜像定义与依赖锁定
 eval/run_official_eval.sh  官方评测脚本（含评分前自检 eval/check_latex_to_text.py）
+eval/run_real5_eval.sh     Real5-OmniDocBench 评测脚本（OmniDocBench v1_5 评测代码，Overall 计算见 eval/real5_overall.py）
 configs/                   镜像版本、OmniDocBench v1.6 图像哈希
-results/                   提交预测、官方评测输出、推理与验证记录
+results/                   提交预测、官方评测输出、推理与验证记录（含 v2.1 验证与 Real5 结果）
 tools/refreeze.py          运行时更新哈希记录（infer.py 自动调用）
 tools/merge_native.py      合并各分片的原生解析结果（多卡时自动调用）
 tools/forward.py           处理容器内的服务端口转发（--server-url 时自动使用）
 tools/serve_vllm_entry.sh  模型服务容器入口（scripts/serve_vllm.sh 使用）
+tools/split_images.py      按文件名顺序把图像目录分成若干部分（Real5 复现用）
 tools/audit_compliance.py  合规检查（推理不需要）
 LICENSE, NOTICE            许可证与署名
 ```

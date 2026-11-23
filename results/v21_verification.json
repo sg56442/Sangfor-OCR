@@ -1,0 +1,22 @@
+{
+ "description": "v2.1 adds fallbacks for inputs on which v2 aborted (render-comparison budget, re-read post-processing mismatch, on-demand Pillow decoder plugins, numeric-column crops without text bands, failed bounded re-read stages). On OmniDocBench v1.6 none of them triggers.",
+ "equivalence_on_omnidocbench": {
+  "method": "Full v2 run on the 1651 OmniDocBench v1.6 images, then v2.1 rerun with --resume-native on the same native output (all later model calls fresh)",
+  "fallback_lines": 0,
+  "after_rules_identical_pages": "1651/1651",
+  "final_identical_pages": "1648/1651",
+  "final_differences": "3 pages (notes_f7f010b78016aeebd76e56d9283eb67f_70, notes_f7f010b78016aeebd76e56d9283eb67f_74, scihub_jneurosci.16-15-04625.1996.pdf_2): re-read responses differ between runs",
+  "extra_requests": {
+   "v2": 1101,
+   "v2_1": 1103
+  }
+ },
+ "v2_full_run_official_f133a71": {
+  "native_2400s": 96.4838,
+  "after_rules_2400s": 96.8905,
+  "final_2400s": 97.2085,
+  "final_default": 97.167
+ },
+ "unit_checks": "render budget truncation/exhaustion, post-processing mismatch branch, numeric-column NaN skip: run in the processing image on CPU, all pass",
+ "real5": "results/real5/real5_results.json"
+}

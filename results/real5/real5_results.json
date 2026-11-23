@@ -1,0 +1,241 @@
+{
+ "description": "Real5-OmniDocBench (PaddlePaddle/Real5-OmniDocBench): OmniDocBench v1.5 pages physically re-captured under five acquisition conditions, 1355 images each. Three versions from the same inference run: native (MinerU two-step parsing output), after_rules (native + zero-call deterministic rules, the A track), full_pipeline (rules + same-model re-reads, the submitted pipeline).",
+ "engine": "v2.1 (this repository); every scenario was run in 3 parts of about 450 pages in file-name order (tools/split_images.py) and the parts were merged for scoring. Parts were run with the commits listed in engine_revision_per_part: b983c4d = v2 (no fallback triggered), 53e1121 = v2.1 before its last commit (on warping part 2 the whole numeric-column re-read step was skipped, where 2a976fb would only skip the candidate without a text band).",
+ "weights_sha256": "01dcb5addfa1d6133fd0930e79fa2484817cb0228af21cb4917fa73d04fa3147",
+ "evaluation": {
+  "code": "github.com/opendatalab/OmniDocBench branch v1_5 @ 59b103c4b47d3a01fada83491585d6512a40c0bc",
+  "script": "eval/run_real5_eval.sh",
+  "image": "sunyuefeng/omnidocbench-env:v1.5",
+  "ground_truth": "OmniDocBench.json, HF opendatalab/OmniDocBench revision v1_5",
+  "ground_truth_sha256": "90a4cf4628321cf53191bd20e0109b5935032feedc8c6e502a3fa46a9181a51c",
+  "overall": "((1 - text edit) * 100 + formula CDM + table TEDS) / 3, page-level averages",
+  "match_method": "quick_match"
+ },
+ "scenarios": {
+  "scanning": {
+   "native": {
+    "overall": 93.01006,
+    "text_edit": 0.039433,
+    "formula_cdm": 91.687031,
+    "table_teds": 91.286418,
+    "table_teds_s": 95.057184,
+    "reading_order": 0.042174
+   },
+   "after_rules": {
+    "overall": 93.318096,
+    "text_edit": 0.037959,
+    "formula_cdm": 91.873343,
+    "table_teds": 91.876804,
+    "table_teds_s": 95.057184,
+    "reading_order": 0.040859
+   },
+   "full_pipeline": {
+    "overall": 93.573598,
+    "text_edit": 0.037283,
+    "formula_cdm": 92.024567,
+    "table_teds": 92.424485,
+    "table_teds_s": 95.205275,
+    "reading_order": 0.039229
+   },
+   "fallbacks_per_part": [
+    {},
+    {},
+    {}
+   ],
+   "engine_revision_per_part": [
+    "b983c4d (v2)",
+    "b983c4d (v2)",
+    "2a976fb"
+   ]
+  },
+  "warping": {
+   "native": {
+    "overall": 89.385925,
+    "text_edit": 0.099508,
+    "formula_cdm": 90.46315,
+    "table_teds": 87.645452,
+    "table_teds_s": 92.390589,
+    "reading_order": 0.077284
+   },
+   "after_rules": {
+    "overall": 89.693586,
+    "text_edit": 0.09835,
+    "formula_cdm": 90.641009,
+    "table_teds": 88.274754,
+    "table_teds_s": 92.390589,
+    "reading_order": 0.076667
+   },
+   "full_pipeline": {
+    "overall": 89.705757,
+    "text_edit": 0.097626,
+    "formula_cdm": 90.567046,
+    "table_teds": 88.312786,
+    "table_teds_s": 92.376452,
+    "reading_order": 0.076466
+   },
+   "fallbacks_per_part": [
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1,
+     "stage_failed:B_numeric": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    }
+   ],
+   "engine_revision_per_part": [
+    "2a976fb",
+    "53e1121",
+    "53e1121"
+   ]
+  },
+  "screen_photography": {
+   "native": {
+    "overall": 92.821003,
+    "text_edit": 0.046469,
+    "formula_cdm": 90.666243,
+    "table_teds": 92.443701,
+    "table_teds_s": 95.665857,
+    "reading_order": 0.041592
+   },
+   "after_rules": {
+    "overall": 93.109056,
+    "text_edit": 0.044841,
+    "formula_cdm": 90.752365,
+    "table_teds": 93.058892,
+    "table_teds_s": 95.665857,
+    "reading_order": 0.040107
+   },
+   "full_pipeline": {
+    "overall": 93.20444,
+    "text_edit": 0.044262,
+    "formula_cdm": 90.959021,
+    "table_teds": 93.080497,
+    "table_teds_s": 95.689577,
+    "reading_order": 0.039074
+   },
+   "fallbacks_per_part": [
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    }
+   ],
+   "engine_revision_per_part": [
+    "53e1121",
+    "53e1121",
+    "2a976fb"
+   ]
+  },
+  "illumination": {
+   "native": {
+    "overall": 92.45201,
+    "text_edit": 0.047052,
+    "formula_cdm": 90.353257,
+    "table_teds": 91.70794,
+    "table_teds_s": 95.240229,
+    "reading_order": 0.045751
+   },
+   "after_rules": {
+    "overall": 92.780863,
+    "text_edit": 0.046028,
+    "formula_cdm": 90.569604,
+    "table_teds": 92.375756,
+    "table_teds_s": 95.240229,
+    "reading_order": 0.044534
+   },
+   "full_pipeline": {
+    "overall": 92.79945,
+    "text_edit": 0.045749,
+    "formula_cdm": 90.576059,
+    "table_teds": 92.397147,
+    "table_teds_s": 95.213724,
+    "reading_order": 0.044921
+   },
+   "fallbacks_per_part": [
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    }
+   ],
+   "engine_revision_per_part": [
+    "2a976fb",
+    "2a976fb",
+    "2a976fb"
+   ]
+  },
+  "skew": {
+   "native": {
+    "overall": 82.004801,
+    "text_edit": 0.212771,
+    "formula_cdm": 87.151387,
+    "table_teds": 80.14016,
+    "table_teds_s": 87.316874,
+    "reading_order": 0.11274
+   },
+   "after_rules": {
+    "overall": 82.36201,
+    "text_edit": 0.211758,
+    "formula_cdm": 87.470156,
+    "table_teds": 80.791668,
+    "table_teds_s": 87.316874,
+    "reading_order": 0.111748
+   },
+   "full_pipeline": {
+    "overall": 82.322999,
+    "text_edit": 0.211755,
+    "formula_cdm": 87.462075,
+    "table_teds": 80.682373,
+    "table_teds_s": 87.254919,
+    "reading_order": 0.111748
+   },
+   "fallbacks_per_part": [
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1,
+     "stage_failed:B_skew_empty": 1
+    },
+    {
+     "input_decoder_plugin": 1,
+     "stage_failed:B_brace": 1,
+     "stage_failed:B_skew_empty": 1
+    }
+   ],
+   "engine_revision_per_part": [
+    "2a976fb",
+    "2a976fb",
+    "2a976fb"
+   ]
+  }
+ },
+ "average_overall": {
+  "native": 89.9348,
+  "after_rules": 90.2527,
+  "full_pipeline": 90.3212
+ },
+ "fallback_note": "SANGFOR_FALLBACK lines per part (see the v2.1 notes in README). stage_failed:X = the bounded re-read stage X failed on that part and its input was kept."
+}
